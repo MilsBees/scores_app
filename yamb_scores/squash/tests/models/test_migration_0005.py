@@ -1,5 +1,11 @@
-"""The squash-003 data migration re-checks existing sets, and can be reversed."""
+"""The squash-003 data migration re-checks existing sets, and can be reversed.
+
+The migration prints each set it changes; that output is captured here so a
+test run doesn't print lines that look like real match data.
+"""
+from contextlib import redirect_stdout
 from importlib import import_module
+from io import StringIO
 
 from django.apps import apps
 from django.test import TestCase
@@ -27,8 +33,15 @@ class RecheckExistingSetsTests(TestCase):
             for s in SquashSet.objects.all()
         }
 
+    def run_step(self, step):
+        output = StringIO()
+        with redirect_stdout(output):
+            step(apps, None)
+        return output.getvalue()
+
     def test_forward_applies_win_by_two(self):
-        migration.recheck_with_win_by_two(apps, None)
+        output = self.run_step(migration.recheck_with_win_by_two)
+        self.assertIn("2 set(s) changed", output)  # 11-10 and 22-22; 8-5 was already incomplete
         self.assertEqual(
             self.flags(),
             {"21-17": False, "22-22": True, "11-10": True, "8-5": True, "12-10": False},
@@ -36,6 +49,6 @@ class RecheckExistingSetsTests(TestCase):
 
     def test_reverse_restores_old_flags(self):
         before = self.flags()
-        migration.recheck_with_win_by_two(apps, None)
-        migration.recheck_with_old_rule(apps, None)
+        self.run_step(migration.recheck_with_win_by_two)
+        self.run_step(migration.recheck_with_old_rule)
         self.assertEqual(self.flags(), before)
