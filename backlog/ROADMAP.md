@@ -16,16 +16,15 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Now
 
-1. [`squash-003`](to-do/squash-003-incomplete-set-detection.md): Fix incomplete-set detection (the 22-22 bug). This is a bug fix for wrong stats data. shared-006's tests already flag it as an expected failure.
-2. [`shared-007`](to-do/shared-007-production-hardening.md): Production settings hardening
-3. [`shared-004a`](to-do/shared-004a-login-and-write-protection.md): Login page, and require login for every write action
+1. [`shared-007`](to-do/shared-007-production-hardening.md): Production settings hardening
+2. [`shared-004a`](to-do/shared-004a-login-and-write-protection.md): Login page, and require login for every write action
 
 ## Next
 
-4. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model
-5. [`shared-004c`](to-do/shared-004c-ownership-permissions.md): Ownership-based edit and delete permissions
-6. [`shared-004d`](to-do/shared-004d-invite-registration.md): Request login and invite registration
-7. [`shared-001`](to-do/shared-001-refactor-python-code.md): Finish splitting the views (squash → yamb → sjoelen, one PR per app)
+3. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model
+4. [`shared-004c`](to-do/shared-004c-ownership-permissions.md): Ownership-based edit and delete permissions
+5. [`shared-004d`](to-do/shared-004d-invite-registration.md): Request login and invite registration
+6. [`shared-001`](to-do/shared-001-refactor-python-code.md): Finish splitting the views (squash → yamb → sjoelen, one PR per app)
 
 ## Later
 
@@ -44,3 +43,4 @@ Security is the main goal, so it comes first. The tests come before it so the au
 ## Done
 
 - [`shared-006`](done/shared-006-test-safety-net.md): Test safety net (route, data-rule and admin tests, plus the URL registry)
+- [`squash-003`](done/squash-003-incomplete-set-detection.md): Incomplete-set detection (win by 2, manual tick, existing sets re-checked)

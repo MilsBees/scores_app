@@ -1,14 +1,27 @@
-"""When is a squash set complete?
+"""When is a squash set complete? (squash-003)
 
-Tests marked @expectedFailure describe the *correct* behaviour for a known bug
-(backlog item squash-003). They show up as "expected failures" in every test run.
-When squash-003 is fixed, remove the markers; the tests must then pass.
+Rule: someone reached the target (11 or 21) with a lead of at least 2 points.
+A set can also be marked incomplete by hand (play stopped); that can only add
+incompleteness, never make an unfinished set complete.
 """
-from unittest import expectedFailure
+from django.test import SimpleTestCase, TestCase
 
-from django.test import TestCase
-
+from squash.rules import is_set_finished
 from squash.tests.factories import make_match, make_player
+
+
+class IsSetFinishedRuleTests(SimpleTestCase):
+    def test_finished_sets(self):
+        for p1, p2, target in [(11, 9, 11), (9, 11, 11), (12, 10, 11), (15, 13, 11), (11, 0, 11),
+                               (21, 15, 21), (23, 21, 21), (21, 19, 21)]:
+            with self.subTest(score=f"{p1}-{p2}", target=target):
+                self.assertTrue(is_set_finished(p1, p2, target))
+
+    def test_unfinished_sets(self):
+        for p1, p2, target in [(8, 5, 11), (0, 0, 11), (11, 10, 11), (10, 11, 11), (11, 11, 11), (13, 12, 11),
+                               (20, 18, 21), (21, 20, 21), (22, 22, 21), (11, 5, 21)]:
+            with self.subTest(score=f"{p1}-{p2}", target=target):
+                self.assertFalse(is_set_finished(p1, p2, target))
 
 
 class SquashSetCompletenessTests(TestCase):
@@ -37,22 +50,37 @@ class SquashSetCompletenessTests(TestCase):
         self.assertEqual(first.winner, self.milan)
         self.assertEqual(second.winner, self.guus)
 
-    @expectedFailure  # Known bug: squash-003 (the 9 August Milan vs Guus set)
     def test_22_22_in_a_21_point_match_is_incomplete(self):
+        # The 9 August Milan vs Guus set.
         self.assertTrue(self.is_incomplete(22, 22, "21"))
 
-    @expectedFailure  # Known bug: squash-003. A tie has no winner, so the set can't be complete.
     def test_tie_at_or_above_target_is_incomplete(self):
         self.assertTrue(self.is_incomplete(11, 11, "11"))
 
-    @expectedFailure  # Known bug: squash-003. A manual "incomplete" flag must survive saving.
+    def test_no_two_point_lead_is_incomplete(self):
+        self.assertTrue(self.is_incomplete(11, 10, "11"))
+        self.assertTrue(self.is_incomplete(21, 20, "21"))
+
     def test_manual_incomplete_flag_survives_save(self):
         match = make_match(self.milan, self.guus, [(21, 15)], set_type="21")
         squash_set = match.sets.get()
-        squash_set.is_incomplete = True
+        squash_set.marked_incomplete = True
         squash_set.save()
         squash_set.refresh_from_db()
         self.assertTrue(squash_set.is_incomplete)
 
-    # Not tested yet: "win by 2" cases such as 11-10 or 21-20. squash-003 will
-    # confirm the house rules first, then add them here.
+    def test_unfinished_set_stays_incomplete_even_if_not_marked(self):
+        match = make_match(self.milan, self.guus, [(22, 22)], set_type="21")
+        squash_set = match.sets.get()
+        squash_set.is_incomplete = False  # trying to force it has no effect
+        squash_set.save()
+        squash_set.refresh_from_db()
+        self.assertTrue(squash_set.is_incomplete)
+
+    def test_correcting_points_recalculates(self):
+        match = make_match(self.milan, self.guus, [(22, 22)], set_type="21")
+        squash_set = match.sets.get()
+        squash_set.player_1_points = 24
+        squash_set.save()
+        squash_set.refresh_from_db()
+        self.assertFalse(squash_set.is_incomplete)
