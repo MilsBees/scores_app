@@ -2,6 +2,8 @@ from django.db import models
 from django.db.models import UniqueConstraint
 from django.db.models.functions import Lower
 
+from .rules import is_set_finished
+
 
 class SquashSession(models.Model):
     date_played = models.DateField(unique=True)
@@ -67,7 +69,15 @@ class SquashSet(models.Model):
     player_2_points = models.IntegerField()
     is_incomplete = models.BooleanField(
         default=False,
-        help_text="Automatically set if neither player reached the minimum score for the match's set type",
+        help_text=(
+            "Calculated automatically: true when nobody reached the set's target (11 or 21) "
+            "with a 2-point lead, or when the set is marked incomplete by hand."
+        ),
+    )
+    marked_incomplete = models.BooleanField(
+        "Marked incomplete by hand",
+        default=False,
+        help_text="Tick if play stopped before the set was finished. Sets without a winner are detected automatically.",
     )
 
     class Meta:
@@ -77,16 +87,27 @@ class SquashSet(models.Model):
         return f"{self.match} - Set {self.set_number}: {self.player_1_points}-{self.player_2_points}"
 
     def save(self, *args, **kwargs):
-        # Auto-calculate is_incomplete based on set type
-        min_score = int(self.match.set_type)  # "11" -> 11, "21" -> 21
-        max_points = max(self.player_1_points, self.player_2_points)
-        self.is_incomplete = max_points < min_score
+        target = int(self.match.set_type)  # "11" -> 11, "21" -> 21
+        finished = is_set_finished(self.player_1_points, self.player_2_points, target)
+        self.is_incomplete = self.marked_incomplete or not finished
         super().save(*args, **kwargs)
 
     @property
-    def winner(self):
+    def winner_side(self):
+        """1 or 2 for the player who won the set; None if the set is incomplete (no winner)."""
+        if self.is_incomplete:
+            return None
         if self.player_1_points > self.player_2_points:
+            return 1
+        if self.player_2_points > self.player_1_points:
+            return 2
+        return None
+
+    @property
+    def winner(self):
+        side = self.winner_side
+        if side == 1:
             return self.match.player_1
-        elif self.player_2_points > self.player_1_points:
+        if side == 2:
             return self.match.player_2
         return None

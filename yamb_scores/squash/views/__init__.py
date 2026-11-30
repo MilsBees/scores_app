@@ -340,12 +340,10 @@ def h2h(request):
                 total_points_against += points_against
                 
                 # Count sets won
-                if match.player_1 == selected_player:
-                    sets_won = sum(1 for s in sets if s.player_1_points > s.player_2_points)
-                    sets_lost = sum(1 for s in sets if s.player_2_points > s.player_1_points)
-                else:
-                    sets_won = sum(1 for s in sets if s.player_2_points > s.player_1_points)
-                    sets_lost = sum(1 for s in sets if s.player_1_points > s.player_2_points)
+                # Incomplete sets have no winner (winner_side is None)
+                my_side = 1 if match.player_1 == selected_player else 2
+                sets_won = sum(1 for s in sets if s.winner_side == my_side)
+                sets_lost = sum(1 for s in sets if s.winner_side == 3 - my_side)
                 
                 total_sets_won += sets_won
                 total_sets_lost += sets_lost
@@ -517,22 +515,23 @@ def statistics(request):
         for match in player_matches:
             sets = match.sets.all().exclude(player_1_points__isnull=True, player_2_points__isnull=True)
             
-            if player == match.player_1:
-                match_sets_won = sum(1 for s in sets if s.player_1_points > s.player_2_points)
+            # Incomplete sets have no winner (winner_side is None): they count for points only.
+            my_side = 1 if player == match.player_1 else 2
+            match_sets_won = sum(1 for s in sets if s.winner_side == my_side)
+            match_sets_lost = sum(1 for s in sets if s.winner_side == 3 - my_side)
+            if my_side == 1:
                 match_points = sum(s.player_1_points for s in sets)
                 opponent_points = sum(s.player_2_points for s in sets)
             else:
-                match_sets_won = sum(1 for s in sets if s.player_2_points > s.player_1_points)
                 match_points = sum(s.player_2_points for s in sets)
                 opponent_points = sum(s.player_1_points for s in sets)
             
-            match_sets_total = sets.count()
-            if match_sets_won > match_sets_total - match_sets_won:
+            if match_sets_won > match_sets_lost:
                 matches_won += 1
             
             matches_total += 1
             sets_won += match_sets_won
-            sets_total += match_sets_total
+            sets_total += match_sets_won + match_sets_lost
             points_won += match_points
             points_total += match_points + opponent_points
         
@@ -640,8 +639,8 @@ def statistics(request):
             if not include_incomplete:
                 sets = sets.filter(is_incomplete=False)
             if sets.exists():
-                p1_sets_won = sum(1 for s in sets if s.player_1_points > s.player_2_points)
-                p2_sets_won = sum(1 for s in sets if s.player_2_points > s.player_1_points)
+                p1_sets_won = sum(1 for s in sets if s.winner_side == 1)
+                p2_sets_won = sum(1 for s in sets if s.winner_side == 2)
                 differential = abs(p1_sets_won - p2_sets_won)
                 total_sets = p1_sets_won + p2_sets_won
                 

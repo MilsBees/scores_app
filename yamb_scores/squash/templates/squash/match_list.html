@@ -16,7 +16,7 @@
             <td>Set {{ set.set_number }}</td>
             <td>{{ set.player_1_points }}</td>
             <td>{{ set.player_2_points }}</td>
-            <td>{{ set.winner.name|default:"—" }}</td>
+            <td>{% if set.is_incomplete %}<em>Incomplete</em>{% else %}{{ set.winner.name|default:"—" }}{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
