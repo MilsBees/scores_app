@@ -93,9 +93,21 @@ class SquashSet(models.Model):
         super().save(*args, **kwargs)
 
     @property
-    def winner(self):
+    def winner_side(self):
+        """1 or 2 for the player who won the set; None if the set is incomplete (no winner)."""
+        if self.is_incomplete:
+            return None
         if self.player_1_points > self.player_2_points:
+            return 1
+        if self.player_2_points > self.player_1_points:
+            return 2
+        return None
+
+    @property
+    def winner(self):
+        side = self.winner_side
+        if side == 1:
             return self.match.player_1
-        elif self.player_2_points > self.player_1_points:
+        if side == 2:
             return self.match.player_2
         return None

@@ -57,11 +57,13 @@ def get_leaderboard_stats(set_type_filter: str | None = None) -> tuple[list[dict
             p1_stats["total_sets"] += 1
             p2_stats["total_sets"] += 1
 
-            if p1_points > p2_points:
+            # Incomplete sets have no winner: they count for points, not for set wins/losses.
+            winner_side = set_obj.winner_side
+            if winner_side == 1:
                 p1_sets_won_in_match += 1
                 p1_stats["total_sets_won"] += 1
                 p2_stats["total_sets_lost"] += 1
-            elif p2_points > p1_points:
+            elif winner_side == 2:
                 p2_sets_won_in_match += 1
                 p2_stats["total_sets_won"] += 1
                 p1_stats["total_sets_lost"] += 1
@@ -90,9 +92,8 @@ def get_leaderboard_stats(set_type_filter: str | None = None) -> tuple[list[dict
         stat["points_total"] = points_total
         stat["point_diff"] = points_for - points_against
         stat["point_win_pct"] = (points_for / points_total * 100.0) if points_total > 0 else 0.0
-        stat["set_win_pct"] = (
-            stat["total_sets_won"] / stat["total_sets"] * 100.0 if stat["total_sets"] > 0 else 0.0
-        )
+        decided_sets = stat["total_sets_won"] + stat["total_sets_lost"]
+        stat["set_win_pct"] = stat["total_sets_won"] / decided_sets * 100.0 if decided_sets > 0 else 0.0
         stat["matches_played"] = matches_played
         stat["match_win_pct"] = (stat["matches_won"] / matches_played * 100.0) if matches_played > 0 else 0.0
 

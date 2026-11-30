@@ -30,3 +30,4 @@
 - Related (found by shared-006): with no set type selected, the statistics page always shows 0 incomplete sets (`incomplete_sets` is only counted when a set type filter is set, `squash/views/__init__.py`). Not a visible bug: that counter is only shown once a set type is selected.
 - When this is fixed, remove the `@expectedFailure` markers in `squash/tests/models/test_set_completeness.py` and `squash/tests/admin/test_match_admin.py`.
 - Done 2026-11-30. The migration prints every set it re-labels when you run `migrate`.
+- Also decided 2026-11-30: an incomplete set has no winner anywhere. The match list shows "Incomplete", and the leaderboard, H2H and statistics pages don't count it as a set won or lost (its points still count).
