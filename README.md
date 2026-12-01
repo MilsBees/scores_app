@@ -52,7 +52,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 # Install dependencies
 python -m pip install -r requirements.txt
 
-# Create a local .env (optional, but recommended for DEBUG=True)
+# Create a local .env (required: without DEBUG=True and a SECRET_KEY the app refuses to start)
 Set-Content -Path ./yamb_scores/.env -Value "DEBUG=True`nSECRET_KEY=dev-secret-key"
 
 # Run the app
@@ -70,7 +70,7 @@ python3 -m venv venv
 source venv/bin/activate
 python -m pip install -r requirements.txt
 
-# Optional but recommended
+# Required: without DEBUG=True and a SECRET_KEY the app refuses to start
 printf "DEBUG=True\nSECRET_KEY=dev-secret-key\n" > yamb_scores/.env
 
 cd yamb_scores
