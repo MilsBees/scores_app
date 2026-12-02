@@ -8,6 +8,8 @@ The paths below assume the repo is checked out at `~/scores_app` on the server, 
 
 - The PR is merged into `main` on GitHub and CI is green.
 - Read the PR's **Deploy notes**: is there a migration? new settings or env vars?
+- `SECRET_KEY` is in `yamb_scores/.env` on the server (see [Is a secret key set?](#is-a-secret-key-set-doesnt-print-it)). Without it, the commands below refuse to run.
+- **Force HTTPS** is switched on in the PythonAnywhere **Web** tab.
 
 ## Steps (in a PythonAnywhere Bash console)
 
@@ -55,22 +57,44 @@ git checkout $(cat ~/last_deployed_commit.txt)
 
 ## Production settings checklist
 
-These are set in the WSGI file (`os.environ[...]`) or in `yamb_scores/.env` on the server. Never put them in git.
+Put these in `~/scores_app/yamb_scores/.env` on the server, one `NAME=value` per line. That file is read both by the website and by `manage.py` commands in a Bash console. Values set only in the WSGI file (`os.environ[...]`) are invisible to the Bash console. Never put any of these in git.
 
-| Setting | Value in production |
-|---|---|
-| `DEBUG` | `False` (or leave it unset) |
-| `SECRET_KEY` | a long random value, unique to the server |
-| `ALLOWED_HOSTS` | your PythonAnywhere domain, for example `<user>.pythonanywhere.com` |
-| `WEDDING_PASSPHRASE_HASH` | see `yamb_scores/wedding/README.md` |
+| Setting | Value in production | Required? |
+|---|---|---|
+| `SECRET_KEY` | a long random value, unique to the server (see below) | **Yes.** Without it the site and every `manage.py` command refuse to start |
+| `ALLOWED_HOSTS` | your site's domain, for example `<user>.pythonanywhere.com` | Yes |
+| `DEBUG` | `False`, or leave it out | No (defaults to `False`) |
+| `WEDDING_PASSPHRASE_HASH` | see `yamb_scores/wedding/README.md` | For the wedding board |
+| `SECURE_HSTS_SECONDS` | `3600` (1 hour) by default; raise to `31536000` (1 year) once HTTPS has worked for a while | No |
+| `HTTPS_ONLY` | leave it out. Only for running with `DEBUG=False` over plain HTTP, which production never does | No |
 
-`shared-007` will add more settings here (HTTPS and cookie security) and will make a missing `SECRET_KEY` an error.
+In production (`DEBUG=False`), login and form (CSRF) cookies are only sent over HTTPS, and browsers are told to keep using HTTPS (HSTS). Redirecting plain `http://` visitors to `https://` is done by PythonAnywhere's **Force HTTPS** switch in the **Web** tab, not by Django.
+
+### Is a secret key set? (doesn't print it)
+
+```bash
+cd ~/scores_app/yamb_scores
+python -c "from decouple import config; k = config('SECRET_KEY', default=''); print('OK: SECRET_KEY is set' if k and not k.startswith('django-insecure') else 'MISSING: add SECRET_KEY to .env')"
+```
+
+If it says MISSING, also open the WSGI file (**Web** tab → *WSGI configuration file*) and look for a `SECRET_KEY` line:
+- **Found there:** copy that same value into `.env` as `SECRET_KEY=...`, then delete the line from the WSGI file so there's only one place to look. (If both exist, the WSGI value wins for the website.) Keeping the same value means nobody gets logged out.
+- **Not found anywhere:** generate a new one (below) and add it to `.env`. A new key logs everyone out once (including the wedding board). That's harmless; they just log in again.
 
 To generate a secret key:
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
+
+### Is HSTS being sent? (after deploying shared-007)
+
+```bash
+curl -sI https://<your-domain>/ | grep -i strict-transport
+```
+
+- A `strict-transport-security: max-age=3600` line means everything works.
+- No output means PythonAnywhere doesn't pass on the "this was HTTPS" header. Nothing is broken (cookies are still HTTPS-only and Force HTTPS still redirects); HSTS just isn't active. Mention it in the next session.
 
 ## Backups
 

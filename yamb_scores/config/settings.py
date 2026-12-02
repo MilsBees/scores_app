@@ -13,14 +13,43 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 from decouple import config
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-dev-key-change-in-production')
+# Load environment variables (from the environment, or yamb_scores/.env). See docs/DEPLOY.md.
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
+
+# Production must have its own secret key. Local development (DEBUG=True) may use a dev key.
+SECRET_KEY = config('SECRET_KEY', default='')
+if not DEBUG and (not SECRET_KEY or SECRET_KEY.startswith('django-insecure')):
+    raise ImproperlyConfigured(
+        'SECRET_KEY must be set to a unique random value when DEBUG is False. See docs/DEPLOY.md.'
+    )
+if not SECRET_KEY:
+    SECRET_KEY = 'django-insecure-local-development-only'
+
+# HTTPS-only security settings, on by default in production (DEBUG=False).
+# Set HTTPS_ONLY=False only for a local, non-HTTPS run with DEBUG=False.
+HTTPS_ONLY = config('HTTPS_ONLY', default=not DEBUG, cast=bool)
+# Login and CSRF cookies are only sent over HTTPS.
+SESSION_COOKIE_SECURE = HTTPS_ONLY
+CSRF_COOKIE_SECURE = HTTPS_ONLY
+# PythonAnywhere terminates HTTPS in front of the app. If it passes on X-Forwarded-Proto,
+# Django knows the request was HTTPS and sends the HSTS header. If it doesn't, nothing breaks:
+# HSTS just isn't sent (docs/DEPLOY.md has a one-line check).
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https') if HTTPS_ONLY else None
+# HSTS: browsers remember to always use HTTPS. Start short (1 hour) and raise once confirmed.
+SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=3600 if HTTPS_ONLY else 0, cast=int)
+# HTTP -> HTTPS redirects are done by PythonAnywhere's "Force HTTPS" switch (Web tab), not by
+# Django: Django's redirect depends on the header above, and a missing header would cause a
+# redirect loop. That's why the deploy check's SSL-redirect warning (W008) is silenced.
+SECURE_SSL_REDIRECT = False
+# HSTS deliberately doesn't cover subdomains (W005) or ask for browser preloading (W021):
+# both are hard to undo and affect more than this app.
+SILENCED_SYSTEM_CHECKS = ['security.W008', 'security.W005', 'security.W021']
 
 # Application definition
 
