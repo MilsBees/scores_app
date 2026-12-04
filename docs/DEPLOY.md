@@ -38,6 +38,7 @@ python manage.py check --deploy
 
 6. Open the PythonAnywhere **Web** tab and click **Reload**.
 7. Smoke-check the live site: the home page, then each game's leaderboard and statistics page, then any page the PR changed.
+8. **Once, after the first deploy with the login page (`shared-004a`):** check that the wrong-password pause applies per visitor. On your phone using mobile data (not Wi-Fi), enter a wrong password 5 times at `/accounts/login/` until you see "Too many wrong attempts". Then log in on your computer over Wi-Fi with the right password. If that works, each visitor has their own count. If the computer also shows "Too many wrong attempts", everyone shares one count: note it as a new backlog item.
 
 ## Rollback
 
