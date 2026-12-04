@@ -2,6 +2,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests.helpers import log_in
 from sjoelen.models import SjoelenGame, SjoelenPlayer, SjoelenScore
 
 from .factories import make_player
@@ -27,6 +28,7 @@ def game_data(rows):
 
 class SjoelenGamePostTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.anna = make_player("Anna")
         self.bram = make_player("Bram")
 
@@ -60,6 +62,9 @@ class SjoelenGamePostTests(TestCase):
 
 
 class SjoelenPlayerPostTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
     def test_new_player_is_saved_title_cased(self):
         response = self.client.post(reverse("sjoelen:new_player"), {"name": "dora"})
 

@@ -1,6 +1,6 @@
 # Unified player model
 
-Part 2 of the login system (follows [`shared-004a`](shared-004a-login-and-write-protection.md)).
+Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-and-write-protection.md)).
 
 ### Who
 

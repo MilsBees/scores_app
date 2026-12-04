@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
     'home',
     'sjoelen',
     'squash',
@@ -95,6 +96,9 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+
+# Logging in (shared-004a). Pages that change data send anonymous visitors here.
+LOGIN_URL = 'accounts:login'
 
 
 # Database

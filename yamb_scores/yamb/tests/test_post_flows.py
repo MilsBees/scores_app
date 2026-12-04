@@ -2,6 +2,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests.helpers import log_in
 from yamb.models import Game, Player, Score, YambGame, YambScoresheet
 
 from .factories import COMPLETE_SHEET, COMPLETE_SHEET_FINAL_SCORE, make_player, make_yamb_game
@@ -18,6 +19,7 @@ def management_form(prefix, total, initial=0):
 
 class YambSimpleGamePostTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.anna = make_player("Anna")
         self.bram = make_player("Bram")
 
@@ -47,6 +49,7 @@ class YambSimpleGamePostTests(TestCase):
 
 class YambScoresheetPostTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.anna = make_player("Anna")
         self.bram = make_player("Bram")
 
@@ -112,6 +115,9 @@ class YambScoresheetPostTests(TestCase):
 
 
 class YambPlayerPostTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
     def test_new_player_is_saved_title_cased(self):
         response = self.client.post(reverse("scores:new_player"), {"name": "  dora  "})
 

@@ -14,8 +14,10 @@
 {% endblock %}
 
 {% block nav_main %}
+  {% if user.is_authenticated %}
   <a href="{% url 'squash:new_match' %}">New match</a>
   <a href="{% url 'squash:new_session' %}">New session</a>
+  {% endif %}
   <a href="{% url 'squash:match_list' %}">Recent matches</a>
   <a href="{% url 'squash:leaderboard' %}">Leaderboard</a>
   <a href="{% url 'squash:h2h' %}">H2H</a>

@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.db import transaction
@@ -12,6 +13,7 @@ def index(request):
     return render(request, 'sjoelen/index.html')
 
 
+@login_required
 def new_game(request):
     """Create a new Sjoelen game with scores for multiple players"""
     if request.method == 'POST':
@@ -74,6 +76,7 @@ def player_list(request):
     return render(request, 'sjoelen/player_list.html', {'players': players})
 
 
+@login_required
 def new_player(request):
     """Create a new player"""
     if request.method == 'POST':
@@ -87,6 +90,7 @@ def new_player(request):
     return render(request, 'sjoelen/new_player.html', {'form': form})
 
 
+@login_required
 def edit_player(request, pk):
     """Edit an existing player"""
     player = get_object_or_404(SjoelenPlayer, pk=pk)
@@ -102,6 +106,7 @@ def edit_player(request, pk):
     return render(request, 'sjoelen/edit_player.html', {'form': form, 'player': player})
 
 
+@login_required
 def delete_player(request, pk):
     """Delete a player"""
     player = get_object_or_404(SjoelenPlayer, pk=pk)

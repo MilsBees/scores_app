@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Sum, Avg, Max, Count, Min, Q
 from django.db import models
@@ -18,6 +19,7 @@ def game_list(request):
     games = Game.objects.prefetch_related('scores__player').order_by('-played_at')[:50]
     return render(request, 'scores/game_list.html', {'games': games})
 
+@login_required
 def new_game(request):
     # Check if we're coming from yamb_form with pre-populated data
     yamb_game_id = request.GET.get('yamb_game_id')
@@ -147,6 +149,7 @@ def yamb_list(request):
     return render(request, 'scores/yamb_list.html', {'yamb_games': yamb_games})
 
 
+@login_required
 def new_yamb(request):
     """Create a new Yamb game with scoresheets for multiple players"""
     if request.method == 'POST':
@@ -188,6 +191,7 @@ def yamb_detail(request, pk):
     })
 
 
+@login_required
 def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
     """Edit a single scoresheet in a Yamb game"""
     yamb_game = get_object_or_404(YambGame, pk=game_pk)
@@ -209,6 +213,7 @@ def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
     })
 
 
+@login_required
 def delete_yamb_scoresheet(request, game_pk, scoresheet_pk):
     """Delete a scoresheet from a Yamb game"""
     yamb_game = get_object_or_404(YambGame, pk=game_pk)
@@ -285,6 +290,7 @@ def player_list(request):
     return render(request, 'scores/player_list.html', {'players': players})
 
 
+@login_required
 def new_player(request):
     """Create a new player"""
     if request.method == 'POST':
@@ -298,6 +304,7 @@ def new_player(request):
     return render(request, 'scores/new_player.html', {'form': form})
 
 
+@login_required
 def edit_player(request, pk):
     """Edit an existing player"""
     player = get_object_or_404(Player, pk=pk)
@@ -313,6 +320,7 @@ def edit_player(request, pk):
     return render(request, 'scores/edit_player.html', {'form': form, 'player': player})
 
 
+@login_required
 def delete_player(request, pk):
     """Delete a player"""
     player = get_object_or_404(Player, pk=pk)

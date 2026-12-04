@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from django.db.models import Sum, Count, Q, Case, When, IntegerField, F, Max
@@ -17,6 +18,7 @@ from ..forms import (
 def index(request):
     return render(request, 'squash/index.html')
 
+@login_required
 def new_match(request):
     if request.method == 'POST':
         form = SquashMatchForm(request.POST)
@@ -55,6 +57,7 @@ def new_match(request):
     })
 
 
+@login_required
 def new_session(request):
     if request.method == "POST":
         session_form = SquashSessionForm(request.POST)
@@ -409,6 +412,7 @@ def player_list(request):
     return render(request, 'squash/player_list.html', {'players': players})
 
 
+@login_required
 def new_player(request):
     """Create a new player"""
     if request.method == 'POST':
@@ -424,6 +428,7 @@ def new_player(request):
     return render(request, 'squash/new_player.html', {'form': form})
 
 
+@login_required
 def edit_player(request, pk):
     """Edit a player"""
     player = get_object_or_404(SquashPlayer, pk=pk)
@@ -441,6 +446,7 @@ def edit_player(request, pk):
     return render(request, 'squash/edit_player.html', {'form': form, 'player': player})
 
 
+@login_required
 def delete_player(request, pk):
     """Delete a player"""
     player = get_object_or_404(SquashPlayer, pk=pk)

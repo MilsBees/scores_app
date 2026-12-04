@@ -7,6 +7,7 @@ from unittest import expectedFailure
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests.helpers import log_in
 from squash.models import SquashMatch, SquashPlayer, SquashSession, SquashSet
 from squash.tests.factories import make_player
 
@@ -22,6 +23,7 @@ def management_form(total):
 
 class SquashMatchPostTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.milan = make_player("Milan")
         self.guus = make_player("Guus")
 
@@ -66,6 +68,7 @@ class SquashMatchPostTests(TestCase):
 
 class SquashSessionPostTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.milan = make_player("Milan")
         self.guus = make_player("Guus")
         self.cleo = make_player("Cleo")
@@ -125,6 +128,9 @@ class SquashSessionPostTests(TestCase):
 
 
 class SquashPlayerPostTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
     def test_new_player_is_saved(self):
         self.client.post(reverse("squash:new_player"), {"name": "dora"})
         self.assertTrue(SquashPlayer.objects.filter(name__iexact="dora").exists())

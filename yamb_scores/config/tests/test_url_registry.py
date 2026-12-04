@@ -2,7 +2,15 @@
 from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
-from config.url_registry import IGNORED_NAMESPACES, READ_URLS, SEPARATELY_PROTECTED_URLS, WRITE_URLS
+from config.url_registry import (
+    ACCOUNT_URLS,
+    IGNORED_NAMESPACES,
+    READ_URLS,
+    SEPARATELY_PROTECTED_URLS,
+    WRITE_URLS,
+)
+
+ALL_CLASSIFIED = READ_URLS | WRITE_URLS | SEPARATELY_PROTECTED_URLS | ACCOUNT_URLS
 
 
 def all_url_names(patterns=None, namespace=None):
@@ -25,8 +33,7 @@ def all_url_names(patterns=None, namespace=None):
 
 class UrlRegistryTests(SimpleTestCase):
     def test_every_url_is_classified(self):
-        classified = READ_URLS | WRITE_URLS | SEPARATELY_PROTECTED_URLS
-        unclassified = all_url_names() - classified
+        unclassified = all_url_names() - ALL_CLASSIFIED
         self.assertEqual(
             unclassified,
             set(),
@@ -34,12 +41,13 @@ class UrlRegistryTests(SimpleTestCase):
         )
 
     def test_registry_has_no_stale_entries(self):
-        stale = (READ_URLS | WRITE_URLS | SEPARATELY_PROTECTED_URLS) - all_url_names()
+        stale = ALL_CLASSIFIED - all_url_names()
         self.assertEqual(stale, set(), "These names in config/url_registry.py no longer exist.")
 
     def test_no_url_is_in_two_groups(self):
         self.assertFalse(READ_URLS & WRITE_URLS)
         self.assertFalse((READ_URLS | WRITE_URLS) & SEPARATELY_PROTECTED_URLS)
+        self.assertFalse((READ_URLS | WRITE_URLS | SEPARATELY_PROTECTED_URLS) & ACCOUNT_URLS)
 
     def test_every_app_has_write_urls_registered(self):
         for namespace in ["scores", "squash", "sjoelen"]:

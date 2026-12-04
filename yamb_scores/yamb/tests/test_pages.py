@@ -2,12 +2,16 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests.helpers import log_in
 from yamb.models import YambGame
 
 from .factories import make_yamb_dataset
 
 
 class YambPagesWithDataTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
     @classmethod
     def setUpTestData(cls):
         cls.anna, cls.bram, cls.cleo = make_yamb_dataset()
