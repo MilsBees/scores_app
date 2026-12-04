@@ -120,6 +120,15 @@ class LogoutTests(TestCase):
         self.assertIs(self.client.session.get(WEDDING_SESSION_FLAG), True)
         self.assertEqual(self.client.session.get_expiry_age(), 90 * 24 * 60 * 60)
 
+    def test_logout_does_not_stretch_the_wedding_session(self):
+        self.client.force_login(self.user)
+        session = self.client.session
+        session[WEDDING_SESSION_FLAG] = True
+        session.set_expiry(REMEMBER_ME_SECONDS)  # scores "keep me logged in" came last
+        session.save()
+        self.client.post(reverse("accounts:logout"))
+        self.assertEqual(self.client.session.get_expiry_age(), 90 * 24 * 60 * 60)
+
     def test_logging_in_keeps_the_wedding_board_open(self):
         session = self.client.session
         session[WEDDING_SESSION_FLAG] = True

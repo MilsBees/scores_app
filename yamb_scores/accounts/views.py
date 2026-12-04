@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 # The wedding board shares the browser session but has its own passphrase login.
 from wedding.decorators import SESSION_FLAG as WEDDING_SESSION_FLAG
+from wedding.views import SESSION_MAX_AGE as WEDDING_MAX_AGE
 
 from . import ratelimit
 from .forms import LoginForm
@@ -62,5 +63,6 @@ def logout_view(request):
     logout(request)
     if keep_wedding:
         request.session[WEDDING_SESSION_FLAG] = True
-        request.session.set_expiry(0 if expire_at_close else expiry_age)
+        # Never longer than the wedding login itself allows.
+        request.session.set_expiry(0 if expire_at_close else min(expiry_age, WEDDING_MAX_AGE))
     return redirect('home:home')
