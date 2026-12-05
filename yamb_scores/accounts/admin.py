@@ -3,7 +3,9 @@ from django.contrib.admin.utils import unquote
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 
-from .models import AccountStatus
+from django.db.models import Count
+
+from .models import AccountStatus, Player
 from .passwords import require_password_change
 
 User = get_user_model()
@@ -36,3 +38,24 @@ class ScoresUserAdmin(UserAdmin):
 
 admin.site.unregister(User)
 admin.site.register(User, ScoresUserAdmin)
+
+
+@admin.register(Player)
+class PlayerAdmin(admin.ModelAdmin):
+    """The shared list of people who play (shared-004b). Link a person to their login here."""
+
+    list_display = ('name', 'user', 'plays')
+    search_fields = ('name', 'user__username')
+    list_select_related = ('user',)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            yamb=Count('yamb_records', distinct=True),
+            squash=Count('squash_records', distinct=True),
+            sjoelen=Count('sjoelen_records', distinct=True),
+        )
+
+    @admin.display(description='Plays')
+    def plays(self, obj):
+        games = [name for name, n in (('Yamb', obj.yamb), ('Squash', obj.squash), ('Sjoelen', obj.sjoelen)) if n]
+        return ', '.join(games) or '-'

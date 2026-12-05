@@ -24,4 +24,5 @@
 <!--Testable done conditions; avoid implementation detail.-->
 
 - [ ] A user can view their own profile
+- [ ] A person can choose to delete their account. Their solo games (they were the only player) may be removed with it; games played with others always stay, just no longer linked to the account. (Owner's decision, 2026-12-05, see shared-004b.)
 - [ ] (Optional) Each user has a public profile with some basic info, like [here](https://www.lichess4545.com/team4545/season/48/player/MilsBees/)

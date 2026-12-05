@@ -37,6 +37,39 @@ If you ever need to switch the "choose your own password" step off or on for som
 
 Admin → **Users** → click the user → untick **Active** → **Save**. They can't log in anymore. Changing their password also logs them out on every device.
 
+## Players: one list for all games (shared-004b)
+
+Games belong to **players**, not to login accounts. A player can be a guest without a login. There's one shared list of players in admin under **Accounts → Players**; the "Plays" column shows which games each person appears in.
+
+### One-time: merge the old per-game player lists
+
+Until shared-004b, Yamb, Squash and Sjoelen each had their own player list, so the same person could exist three times. After deploying shared-004b PR 1, merge them in a PythonAnywhere Bash console:
+
+```bash
+cd ~/scores_app/yamb_scores
+python manage.py merge_players
+```
+
+This is a **dry run**: it only prints what it would do and changes nothing. Read it:
+
+- Each line is one person, with the per-game names that will be merged into them. Names are matched ignoring spaces and capitals, so `Milan`, `milan ` and `MILAN` become one person.
+- **"Check these look-alike names"** lists names that are *not* merged but look similar (e.g. `Milan` / `Milan B.`). If two of them are really the same person, rename one in admin (in the Yamb, Squash or Sjoelen player list) so the names match, and run the dry run again.
+- **"WARNING: these names exist more than once in the SAME game"** means one game has two player records that only differ in capitals or spaces (e.g. Yamb `Milan` and `milan`). They would become one person. If they're really two people, rename one before `--apply`. If they're the same person, tell Claude before shared-004b PR 2 so their games can be combined safely.
+
+When the report looks right:
+
+```bash
+python manage.py merge_players --apply
+```
+
+It never changes games or scores, and you can safely run it again later. New players added after the deploy are linked automatically.
+
+**Spotted a wrong merge afterwards?** For example, you find out that `Milan B.` in Yamb is really `Milan`. Renaming it won't move it, because it's already linked. Instead: admin → **Yamb → Players** (or Squash / Sjoelen) → click `Milan B.` → under **Person** choose `Milan` → **Save**. Then, if the shared player `Milan B.` now shows "Plays: -" in **Accounts → Players**, delete it there.
+
+### Link a person to their login
+
+Admin → **Accounts → Players** → click the person → choose their account under **Login account** → **Save**. Guests simply have none. Deleting a login account never deletes the player or their games; the link is just cleared.
+
 ## Good to know
 
 - Any logged-in user can change any game for now. "Only your own games" comes in shared-004c.

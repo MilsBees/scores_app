@@ -32,8 +32,9 @@ env/
 # Django
 *.log
 local_settings.py
-db.sqlite3
-db.sqlite3-journal
+# Any database file or copy of one (e.g. backups made before testing a migration)
+*.sqlite3
+*.sqlite3-journal
 /media
 **/staticfiles
 

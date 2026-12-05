@@ -16,15 +16,26 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
 
 ### Acceptance Criteria
 
-- [ ] A shared `accounts.Player` model with `name` (required) and `user` (optional link to a login account).
-  - **Linked player:** has an account and can log in.
+- [x] A shared `accounts.Player` model with `name` (required, unique ignoring capitals) and `user` (optional link to a login account). *(PR 1)*
+  - **Linked player:** has an account and can log in. The owner links them in admin.
   - **Guest player:** just a name (for casual or one-time players), recorded by someone with an account.
-- [ ] Existing players are merged by name (case-insensitive) without losing any game or score. A dry-run report of the merges is reviewed by the owner before the real run.
-- [ ] Yamb, Squash and Sjoelen use `accounts.Player`. All views, forms, templates, stats and admin work as before.
-- [ ] The old per-app player models are removed only after the switch has been verified in production.
-- [ ] Every migration is reversible, or has a documented restore-from-backup path, and is tested against a copy of the production database before deploying.
+- [x] Deleting a login account never deletes the player or any game; the link is just cleared. *(PR 1)*
+- [x] Existing players can be merged by name (ignoring spaces and capitals) without touching any game or score: a dry-run report on the server first, then `--apply`. *(PR 1: `manage.py merge_players`)*
+- [ ] Yamb, Squash and Sjoelen use `accounts.Player`. All views, forms, templates, stats and admin work as before. *(PR 2)*
+- [ ] Deleting a player never removes games played with others: it's refused while they have any. Their solo games may be removed with them. *(PR 2)*
+- [ ] Players are picked with a type-to-search box over everyone, with "add as new player" for unknown names. *(PR 3)*
+- [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*
+- [ ] Every migration is reversible; each deploy has a backup-restore path and the merge has a dry run on the server (owner's choice: no copy of the production database).
+
+### Plan (approved 2026-12-05)
+
+Four PRs, each deployed on its own:
+
+1. `shared-004b-1-shared-player-list`: shared model, `person` link on the old player models (set automatically on save), `merge_players` command, admin. Nothing changes for users.
+2. `shared-004b-2-games-use-shared-players`: the games point at `accounts.Player` (`PROTECT` instead of `CASCADE`); per-game player pages work on the shared list; old tables kept frozen for rollback.
+3. `shared-004b-3-player-search-box`: a type-to-search player box with "add new player".
+4. `shared-004b-4-remove-old-player-tables`: after PR 2 has run fine in production.
 
 ### Notes
 
-- Do this in backward-compatible steps, each deployable on its own: add the new model → backfill and link → switch reads and writes → remove the old models. That likely means several PRs.
 - Players don't need an account to take part in a game.

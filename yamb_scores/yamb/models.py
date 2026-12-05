@@ -1,7 +1,19 @@
-from django.db import models
+from django.db import models, transaction
+
+from accounts.services.players import link_to_person
 
 class Player(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    # shared-004b: the shared player this record belongs to. Linked automatically on save
+    # and by `manage.py merge_players`. Removed again once the games use accounts.Player.
+    person = models.ForeignKey(
+        'accounts.Player', null=True, blank=True, on_delete=models.PROTECT, related_name='yamb_records'
+    )
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():  # no orphan shared player if this save fails
+            link_to_person(self)
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
