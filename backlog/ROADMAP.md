@@ -23,9 +23,11 @@ There are no deadlines; this is a hobby project worked on in bursts.
 2. [`shared-004c`](to-do/shared-004c-ownership-permissions.md): Ownership-based edit and delete permissions
 3. [`shared-004d`](to-do/shared-004d-invite-registration.md): Request login and invite registration
 4. [`shared-001`](to-do/shared-001-refactor-python-code.md): Finish splitting the views (squash → yamb → sjoelen, one PR per app)
+5. [`shared-008`](to-do/shared-008-score-entry-overhaul.md): Overhaul of the app and score entry, after accounts (scope still to agree; **remind the owner** when 004d is done)
 
 ## Later
 
+- [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; **remind the owner** about shared-008 before starting)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
 - [`shared-003`](to-do/shared-003-improve-statistics-speed.md): Statistics speed and instant toggles
