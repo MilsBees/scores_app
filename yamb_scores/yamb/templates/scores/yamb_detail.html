@@ -122,10 +122,12 @@
       <strong>Score: {{ scoresheet.final_score|default:"—" }}</strong>
     </div>
     
+    {% if user.is_authenticated %}
     <div style="margin-top: 1rem; margin-bottom: 2rem;">
       <a href="{% url 'scores:edit_yamb_scoresheet' yamb_game.id scoresheet.id %}" class="btn-primary-action" style="margin-right: 0.5rem;">Edit</a>
       <a href="{% url 'scores:delete_yamb_scoresheet' yamb_game.id scoresheet.id %}" class="btn-danger">Delete</a>
     </div>
+    {% endif %}
   {% endfor %}
   
   <p><a href="{% url 'scores:yamb_list' %}" class="btn-secondary" style="margin-top: 1rem;">Back to scoresheets</a></p>

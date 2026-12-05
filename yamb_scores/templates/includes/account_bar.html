@@ -1,0 +1,13 @@
+{# Who is logged in, with a log in / log out link. Shown at the top of every scores page. #}
+<div style="text-align: right; font-size: 0.9rem; color: {{ account_bar_color|default:'#666' }}; margin-bottom: 0.5rem;">
+  {% if user.is_authenticated %}
+    Logged in as <strong>{{ user.get_username }}</strong> ·
+    <a href="{% url 'accounts:password_change' %}" style="color: inherit;">Change password</a> ·
+    <form method="post" action="{% url 'accounts:logout' %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" style="background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit;">Log out</button>
+    </form>
+  {% else %}
+    <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" style="color: inherit;">Log in</a>
+  {% endif %}
+</div>

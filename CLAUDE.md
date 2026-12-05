@@ -43,5 +43,5 @@ Local config lives in `yamb_scores/.env` (untracked), and is read through `pytho
 - Migrations must be backward compatible and reversible. Data migrations need a reverse function, or an explicit note in the PR. Any PR with a migration says "back up the DB before deploying" in its deploy notes.
 - Never touch production data or the production server. Deployment is done by the owner following `docs/DEPLOY.md`.
 - Never commit `.env`, `db.sqlite3`, secrets or passphrase hashes.
-- Security: every view that creates, edits or deletes data must require an authenticated user with permission (being introduced in `shared-004a`; after that it's mandatory). State-changing actions use POST with CSRF, never GET.
+- Security: every view that creates, edits or deletes data must require an authenticated user with permission (mandatory since `shared-004a`: add `@login_required` and register the URL in `config/url_registry.py`). State-changing actions use POST with CSRF, never GET.
 - Stay within the backlog item's scope. Write unrelated findings down as a new backlog item instead of fixing them on the side.

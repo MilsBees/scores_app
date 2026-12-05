@@ -66,6 +66,41 @@ class WeddingAuthTests(TestCase):
         self.assertTrue(self.client.session.get(SESSION_FLAG))
 
     @patch.dict('os.environ', {'WEDDING_PASSPHRASE_HASH': make_password('correct horse')})
+    def test_login_does_not_shorten_a_one_year_scores_login(self):
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_user('mum', password='pw-for-tests')
+        self.client.post(
+            reverse('accounts:login'),
+            {'username': 'mum', 'password': 'pw-for-tests', 'remember_me': 'on',
+             'csrfmiddlewaretoken': self.csrf_token},
+        )
+        self.client.get(reverse('wedding:login'))  # logging in rotates the CSRF token
+        self.client.post(
+            reverse('wedding:login'),
+            {'passphrase': 'correct horse',
+             'csrfmiddlewaretoken': self.client.cookies['csrftoken'].value},
+        )
+        self.assertTrue(self.client.session.get(SESSION_FLAG))
+        self.assertGreater(self.client.session.get_expiry_age(), 300 * 24 * 60 * 60)
+
+    @patch.dict('os.environ', {'WEDDING_PASSPHRASE_HASH': make_password('correct horse')})
+    def test_login_extends_a_browser_close_scores_login_to_90_days(self):
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_user('mum', password='pw-for-tests')
+        self.client.post(
+            reverse('accounts:login'),
+            {'username': 'mum', 'password': 'pw-for-tests', 'csrfmiddlewaretoken': self.csrf_token},
+        )
+        self.client.get(reverse('wedding:login'))  # logging in rotates the CSRF token
+        self.client.post(
+            reverse('wedding:login'),
+            {'passphrase': 'correct horse',
+             'csrfmiddlewaretoken': self.client.cookies['csrftoken'].value},
+        )
+        self.assertFalse(self.client.session.get_expire_at_browser_close())
+        self.assertEqual(self.client.session.get_expiry_age(), 90 * 24 * 60 * 60)
+
+    @patch.dict('os.environ', {'WEDDING_PASSPHRASE_HASH': make_password('correct horse')})
     def test_repeated_failures_temporarily_lock_login(self):
         for _ in range(5):
             response = self.client.post(

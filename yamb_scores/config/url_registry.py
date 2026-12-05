@@ -1,7 +1,7 @@
 """Every named URL in the project, sorted into read pages and write pages.
 
-READ_URLS only show data. WRITE_URLS create, edit or delete data, and shared-004a
-will require a login for all of them. `config/tests/test_url_registry.py` fails if
+READ_URLS only show data. WRITE_URLS create, edit or delete data, and require a login
+(shared-004a; config/tests/test_write_protection.py checks every one). `config/tests/test_url_registry.py` fails if
 a URL is added without being listed here, so a new write page can't slip through
 unprotected.
 
@@ -69,6 +69,13 @@ SEPARATELY_PROTECTED_URLS = {
     "wedding:api_cards",
     "wedding:api_card",
     "wedding:api_move_card",
+}
+
+# Logging in and out changes who you are, not any scores.
+ACCOUNT_URLS = {
+    "accounts:login",
+    "accounts:logout",
+    "accounts:password_change",
 }
 
 IGNORED_NAMESPACES = {"admin"}

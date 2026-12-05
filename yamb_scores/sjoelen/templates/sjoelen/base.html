@@ -14,7 +14,9 @@
 {% endblock %}
 
 {% block nav_main %}
+  {% if user.is_authenticated %}
   <a href="{% url 'sjoelen:new_game' %}">New game</a>
+  {% endif %}
   <a href="{% url 'sjoelen:game_list' %}">Recent games</a>
   <a href="{% url 'sjoelen:leaderboard' %}">Leaderboard</a>
   <a href="{% url 'sjoelen:statistics' %}">General stats</a>

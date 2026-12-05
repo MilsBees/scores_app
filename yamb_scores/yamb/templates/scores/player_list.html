@@ -2,33 +2,37 @@
 {% block content %}
   <h2>Players</h2>
   
+  {% if user.is_authenticated %}
   <div class="card" style="margin-bottom: 1.5rem;">
     <a href="{% url 'scores:new_player' %}" class="btn-primary-action">+ Add New Player</a>
   </div>
+  {% endif %}
   
   {% if players %}
     <table>
       <thead>
         <tr>
           <th>Player Name</th>
-          <th>Actions</th>
+          {% if user.is_authenticated %}<th>Actions</th>{% endif %}
         </tr>
       </thead>
       <tbody>
         {% for player in players %}
         <tr>
           <td>{{ player.name }}</td>
+          {% if user.is_authenticated %}
           <td>
             <a href="{% url 'scores:edit_player' player.id %}" style="color: var(--primary-color); text-decoration: none; margin-right: 1rem;">Edit</a>
             <a href="{% url 'scores:delete_player' player.id %}" style="color: #dc3545; text-decoration: none;">Delete</a>
           </td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
     <div class="card">
-      <p>No players yet. <a href="{% url 'scores:new_player' %}">Create one now</a>.</p>
+      <p>No players yet.{% if user.is_authenticated %} <a href="{% url 'scores:new_player' %}">Create one now</a>.{% endif %}</p>
     </div>
   {% endif %}
 {% endblock %}

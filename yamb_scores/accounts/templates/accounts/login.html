@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block page_title %}Log in{% endblock %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+  <div class="card" style="max-width: 24rem;">
+    <p>Log in to add or change scores. Everyone can view scores without logging in.</p>
+
+    {% if error or form.non_field_errors %}
+      <div class="error-message">
+        {% if error %}<div>{{ error }}</div>{% endif %}
+        {% for message in form.non_field_errors %}<div>{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <p>
+        <label for="{{ form.username.id_for_label }}">Username</label><br>
+        <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+               value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none"
+               autocorrect="off" required autofocus style="width: 100%;">
+      </p>
+      <p>
+        <label for="{{ form.password.id_for_label }}">Password</label><br>
+        <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+               autocomplete="current-password" required
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+      </p>
+      <p>
+        <label>
+          <input type="checkbox" name="{{ form.remember_me.html_name }}"{% if form.remember_me.value %} checked{% endif %}>
+          {{ form.remember_me.label }}
+        </label>
+      </p>
+      <button type="submit">Log in</button>
+    </form>
+  </div>
+  <p style="color: #666;">Forgot your password? Ask whoever set up your account to set a new one.</p>
+{% endblock %}

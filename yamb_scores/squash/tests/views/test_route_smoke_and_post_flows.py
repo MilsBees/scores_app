@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import resolve, reverse
 
+from accounts.tests.helpers import log_in
 from squash import urls as squash_urls
 from squash import views
 from squash.models import SquashPlayer
@@ -8,6 +9,7 @@ from squash.models import SquashPlayer
 
 class SquashRouteSmokeTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.player = SquashPlayer.objects.create(name="Route Player")
 
     def test_named_routes_resolve_to_all_view_exports(self):
@@ -65,6 +67,7 @@ class SquashRouteSmokeTests(TestCase):
 
 class SquashPostFlowRedirectTests(TestCase):
     def setUp(self):
+        log_in(self.client)
         self.player_1 = SquashPlayer.objects.create(name="Alice")
         self.player_2 = SquashPlayer.objects.create(name="Bob")
         self.player_3 = SquashPlayer.objects.create(name="Cara")

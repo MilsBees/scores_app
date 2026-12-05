@@ -134,7 +134,14 @@ def login_view(request):
             cache.delete(lock_key)
             request.session.cycle_key()
             request.session[SESSION_FLAG] = True
-            request.session.set_expiry(SESSION_MAX_AGE)
+            # Don't shorten a longer scores login ("keep me logged in" = 1 year).
+            keeps_longer_login = (
+                request.user.is_authenticated
+                and not request.session.get_expire_at_browser_close()
+                and request.session.get_expiry_age() > SESSION_MAX_AGE
+            )
+            if not keeps_longer_login:
+                request.session.set_expiry(SESSION_MAX_AGE)
             response = redirect(reverse('wedding:board'))
             _set_secure_session_cookie(request, response)
             response['X-Robots-Tag'] = 'noindex, nofollow'

@@ -1,7 +1,9 @@
 {% extends "scores/base.html" %}
 {% block content %}
   <h2>Yamb Scoresheets</h2>
+  {% if user.is_authenticated %}
   <p><a href="{% url 'scores:new_yamb' %}" class="btn-primary-action">+ New Scoresheet</a></p>
+  {% endif %}
   
   {% for game in yamb_games %}
     <div class="card">

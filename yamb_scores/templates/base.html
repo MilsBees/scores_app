@@ -159,6 +159,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+  {% include "includes/account_bar.html" %}
   <nav style="display: flex; justify-content: space-between; align-items: center;">
     <a href="{% url 'home:home' %}">← Back to home</a>
     {% block nav_header_extra %}{% endblock %}

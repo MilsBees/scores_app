@@ -2,10 +2,14 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.tests.helpers import log_in
 from .factories import make_sjoelen_dataset
 
 
 class SjoelenPagesWithDataTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
     @classmethod
     def setUpTestData(cls):
         cls.anna, cls.bram, cls.cleo = make_sjoelen_dataset()

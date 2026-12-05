@@ -16,17 +16,18 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Now
 
-1. [`shared-004a`](to-do/shared-004a-login-and-write-protection.md): Login page, and require login for every write action
+1. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model
 
 ## Next
 
-2. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model
-3. [`shared-004c`](to-do/shared-004c-ownership-permissions.md): Ownership-based edit and delete permissions
-4. [`shared-004d`](to-do/shared-004d-invite-registration.md): Request login and invite registration
-5. [`shared-001`](to-do/shared-001-refactor-python-code.md): Finish splitting the views (squash → yamb → sjoelen, one PR per app)
+2. [`shared-004c`](to-do/shared-004c-ownership-permissions.md): Ownership-based edit and delete permissions
+3. [`shared-004d`](to-do/shared-004d-invite-registration.md): Request login and invite registration
+4. [`shared-001`](to-do/shared-001-refactor-python-code.md): Finish splitting the views (squash → yamb → sjoelen, one PR per app)
+5. [`shared-008`](to-do/shared-008-score-entry-overhaul.md): Overhaul of the app and score entry, after accounts (scope still to agree; **remind the owner** when 004d is done)
 
 ## Later
 
+- [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; **remind the owner** about shared-008 before starting)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
 - [`shared-003`](to-do/shared-003-improve-statistics-speed.md): Statistics speed and instant toggles
@@ -44,3 +45,4 @@ Security is the main goal, so it comes first. The tests come before it so the au
 - [`shared-006`](done/shared-006-test-safety-net.md): Test safety net (route, data-rule and admin tests, plus the URL registry)
 - [`squash-003`](done/squash-003-incomplete-set-detection.md): Incomplete-set detection (win by 2, manual tick, existing sets re-checked)
 - [`shared-007`](done/shared-007-production-hardening.md): Production settings hardening (secret key required, HTTPS-only cookies, HSTS)
+- [`shared-004a`](done/shared-004a-login-and-write-protection.md): Login page; every add, edit and delete needs a login
