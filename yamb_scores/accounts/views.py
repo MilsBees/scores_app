@@ -2,7 +2,9 @@
 
 Accounts are created by the owner in Django admin (see docs/ACCOUNTS.md).
 """
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -15,6 +17,7 @@ from wedding.views import SESSION_MAX_AGE as WEDDING_MAX_AGE
 
 from . import ratelimit
 from .forms import LoginForm
+from .passwords import clear_password_change, must_change_password
 
 REMEMBER_ME_SECONDS = 365 * 24 * 60 * 60  # 1 year
 LOCKED_MESSAGE = 'Too many wrong attempts. Please wait a few minutes and try again.'
@@ -66,3 +69,20 @@ def logout_view(request):
         # Never longer than the wedding login itself allows.
         request.session.set_expiry(0 if expire_at_close else min(expiry_age, WEDDING_MAX_AGE))
     return redirect('home:home')
+
+
+@sensitive_post_parameters()
+@never_cache
+@login_required
+@require_http_methods(['GET', 'POST'])
+def password_change_view(request):
+    """Choose your own password. Required after the owner created the account or reset the password."""
+    next_url = _safe_next(request)
+    required = must_change_password(request.user)
+    form = PasswordChangeForm(request.user, request.POST if request.method == 'POST' else None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, form.user)  # stay logged in
+        clear_password_change(request.user)
+        return redirect(next_url or 'home:home')
+    return render(request, 'accounts/password_change.html', {'form': form, 'next': next_url, 'required': required})

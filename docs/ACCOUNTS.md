@@ -22,11 +22,16 @@ python manage.py createsuperuser
 1. Go to `https://<your-domain>/admin/` and log in.
 2. **Users → Add user**. Enter a username (short and simple, e.g. `mama`; capitals don't matter when logging in) and a password, then **Save**.
 3. On the next page, leave **Staff status** and **Superuser status** unticked. They only control admin access, which players don't need.
-4. Give them the username and password. On their phone they tap **Log in** (top right of any page), keep "Keep me logged in on this device" ticked, and stay logged in for a year.
+4. Give them the username and that temporary password. On their phone they tap **Log in** (top right of any page) and keep "Keep me logged in on this device" ticked, so they stay logged in for a year.
+5. Right after logging in for the first time, they're asked to **choose their own password** (the temporary one, then a new one twice). They can't use the scores pages until they do. After that, only they know their password.
 
 ## Forgotten password
 
-Admin → **Users** → click the user → **Reset password** (link under the password field). Give them the new one.
+Admin → **Users** → click the user → **Reset password** (link under the password field). Give them the new temporary one. At their next login they're asked to choose their own password again.
+
+Anyone logged in can also change their own password any time with **Change password** at the top right.
+
+If you ever need to switch the "choose your own password" step off or on for someone: Admin → **Users** → click the user → tick or untick **Must choose a new password at next login** at the bottom → **Save**.
 
 ## Take someone's access away
 

@@ -31,6 +31,10 @@ Part 1 of the login system. The full design (including the access-control table)
 - In this step, any logged-in user can write. Finer-grained "only your own games" rules come in shared-004c.
 - Depends on shared-006 (write-URL registry) and shared-007 (secure cookies / secret key).
 
+### Owner review (PR #5)
+- The "Logged in as" text was hard to read on the purple home page: it's white there now.
+- People must choose their own password after the owner creates their account or resets their password in admin (new `AccountStatus` table, migration `accounts/0001`). Everyone can also change their password via "Change password" at the top right.
+
 ### Decisions (plan approval)
 
 - Accounts are created by the owner in Django admin (`docs/ACCOUNTS.md`); no extra command.

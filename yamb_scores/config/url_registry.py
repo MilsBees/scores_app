@@ -75,6 +75,7 @@ SEPARATELY_PROTECTED_URLS = {
 ACCOUNT_URLS = {
     "accounts:login",
     "accounts:logout",
+    "accounts:password_change",
 }
 
 IGNORED_NAMESPACES = {"admin"}
