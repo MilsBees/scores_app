@@ -16,7 +16,7 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Now
 
-1. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model
+1. [`shared-004b`](to-do/shared-004b-unified-player-model.md): Unified player model (4 PRs, each deployed on its own; see the item)
 
 ## Next
 
