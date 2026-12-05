@@ -54,6 +54,7 @@ This is a **dry run**: it only prints what it would do and changes nothing. Read
 
 - Each line is one person, with the per-game names that will be merged into them. Names are matched ignoring spaces and capitals, so `Milan`, `milan ` and `MILAN` become one person.
 - **"Check these look-alike names"** lists names that are *not* merged but look similar (e.g. `Milan` / `Milan B.`). If two of them are really the same person, rename one in admin (in the Yamb, Squash or Sjoelen player list) so the names match, and run the dry run again.
+- **"WARNING: these names exist more than once in the SAME game"** means one game has two player records that only differ in capitals or spaces (e.g. Yamb `Milan` and `milan`). They would become one person. If they're really two people, rename one before `--apply`. If they're the same person, tell Claude before shared-004b PR 2 so their games can be combined safely.
 
 When the report looks right:
 
@@ -62,6 +63,8 @@ python manage.py merge_players --apply
 ```
 
 It never changes games or scores, and you can safely run it again later. New players added after the deploy are linked automatically.
+
+**Spotted a wrong merge afterwards?** For example, you find out that `Milan B.` in Yamb is really `Milan`. Renaming it won't move it, because it's already linked. Instead: admin → **Yamb → Players** (or Squash / Sjoelen) → click `Milan B.` → under **Person** choose `Milan` → **Save**. Then, if the shared player `Milan B.` now shows "Plays: -" in **Accounts → Players**, delete it there.
 
 ### Link a person to their login
 

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 
 from accounts.services.players import link_to_person
 
@@ -11,8 +11,9 @@ class Player(models.Model):
     )
 
     def save(self, *args, **kwargs):
-        link_to_person(self)
-        super().save(*args, **kwargs)
+        with transaction.atomic():  # no orphan shared player if this save fails
+            link_to_person(self)
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.db.models import UniqueConstraint
 from django.db.models.functions import Lower
 
@@ -14,8 +14,9 @@ class SjoelenPlayer(models.Model):
     )
 
     def save(self, *args, **kwargs):
-        link_to_person(self)
-        super().save(*args, **kwargs)
+        with transaction.atomic():  # no orphan shared player if this save fails
+            link_to_person(self)
+            super().save(*args, **kwargs)
 
     class Meta:
         constraints = [

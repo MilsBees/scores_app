@@ -140,3 +140,25 @@ class PlayerAdminTests(TestCase):
         SjoelenPlayer.objects.create(name='Mama')
         response = self.client.get(reverse('admin:accounts_player_changelist'))
         self.assertContains(response, 'Yamb, Sjoelen')
+
+
+class MergeReportWarningsTests(TestCase):
+    def test_two_records_in_the_same_game_are_flagged(self):
+        unlinked(YambPlayer, 'Milan')
+        unlinked(YambPlayer, 'milan')
+        output = run()
+        self.assertIn('more than once in the SAME game', output)
+        self.assertIn('Yamb: "Milan", "milan"', output)
+
+    def test_look_alikes_are_only_reported_while_something_is_left_to_merge(self):
+        unlinked(YambPlayer, 'Milan')
+        unlinked(YambPlayer, 'Milan B.')
+        self.assertIn('look-alike', run())
+        run('--apply')
+        self.assertNotIn('look-alike', run())
+
+    def test_failed_save_leaves_no_orphan_shared_player(self):
+        YambPlayer.objects.create(name='Mama')
+        with self.assertRaises(IntegrityError):
+            YambPlayer.objects.create(name='Mama')  # second per-game "Mama" fails
+        self.assertEqual(Player.objects.count(), 1)
