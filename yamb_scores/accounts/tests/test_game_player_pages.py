@@ -60,6 +60,25 @@ class AddPlayerTests(TestCase):
         self.assertEqual(Player.objects.filter(name__iexact='guus').count(), 1)
 
 
+class EmptyPostTests(TestCase):
+    def test_empty_post_says_the_name_is_required(self):
+        log_in(self.client)
+        response = self.client.post(reverse('scores:new_player'), {})
+        self.assertContains(response, 'required')
+        self.assertEqual(Player.objects.count(), 0)
+
+
+class LongGameListTests(TestCase):
+    def test_warning_shows_ten_games_and_a_count_of_the_rest(self):
+        log_in(self.client)
+        guus = Player.objects.create(name='Guus')
+        for _ in range(12):
+            make_yamb_game({guus: 300})
+        response = self.client.get(reverse('scores:delete_player', args=[guus.pk]))
+        self.assertContains(response, 'only player in 12 game(s)')
+        self.assertContains(response, 'and 2 more')
+
+
 class EditPlayerTests(TestCase):
     def setUp(self):
         log_in(self.client)

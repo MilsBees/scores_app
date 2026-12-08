@@ -20,12 +20,18 @@ def _person_id(apps, old_record):
 def _old_record_id(apps, old_model, person_id):
     """The old per-game record for a shared player; created if the player is newer than part 2."""
     record = old_model.objects.filter(person_id=person_id).order_by('pk').first()
-    if record is None:
-        person = apps.get_model('accounts', 'Player').objects.get(pk=person_id)
-        record = old_model.objects.filter(name__iexact=person.name).order_by('pk').first()
-        if record is None:
-            record = old_model.objects.create(name=person.name, person=person)
-    return record.pk
+    if record is not None:
+        return record.pk
+    person = apps.get_model('accounts', 'Player').objects.get(pk=person_id)
+    same_name = old_model.objects.filter(name__iexact=person.name)
+    record = same_name.filter(person__isnull=True).order_by('pk').first()
+    if record is not None:  # an unlinked old record with this name: it's theirs
+        record.person = person
+        record.save(update_fields=['person'])
+        return record.pk
+    # The name is taken by someone else's old record (e.g. after a rename): never share it.
+    name = person.name if not same_name.exists() else f'{person.name} ({person.pk})'
+    return old_model.objects.create(name=name, person=person).pk
 
 
 def forward(app_label, model_name, fields):

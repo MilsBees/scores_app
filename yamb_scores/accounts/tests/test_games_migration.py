@@ -88,3 +88,27 @@ class GamesMigrationTests(TransactionTestCase):
         self.assertEqual(sjoelen_names, ['GUUS', 'Newcomer'])
         newcomer_record = old.get_model('sjoelen', 'SjoelenPlayer').objects.get(name='Newcomer')
         self.assertEqual(newcomer_record.person.name, 'Newcomer')
+
+    def test_backward_never_hands_games_to_someone_elses_old_record(self):
+        migrate_to(PART_1)
+        self.make_part_1_data()
+        migrate_to(PART_2)
+
+        # Milan plays Sjoelen for the first time, then someone else takes over his old squash name.
+        from accounts.models import Player
+        from squash.models import SquashMatch
+        milan = Player.objects.get(name='Milan')
+        newcomer = Player.objects.create(name='Newcomer')
+        SquashMatch.objects.create(player_1=newcomer, player_2=milan, date_played=date(2026, 12, 2))
+        milan.name = 'Milan Old'
+        milan.save()
+        newcomer.name = 'Milan'
+        newcomer.save()
+
+        migrate_to(PART_1)
+
+        old = models_at(PART_1)
+        match = old.get_model('squash', 'SquashMatch').objects.get(date_played=date(2026, 12, 2))
+        self.assertNotEqual(match.player_1_id, match.player_2_id)
+        self.assertEqual(match.player_1.person.name, 'Milan')
+        self.assertEqual(match.player_1.name, 'Milan (%d)' % newcomer.pk)

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from django.apps import apps
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.db.models import Exists, OuterRef, Q
 
 
@@ -87,9 +88,13 @@ def remove_player(person, remove_solo_games):
     if games.with_others:
         return False
     # No games left: also remove the frozen per-game records (part 1), which point at this person.
-    for label in ('yamb.Player', 'squash.SquashPlayer', 'sjoelen.SjoelenPlayer'):
-        _model(label).objects.filter(person=person).delete()
-    person.delete()
+    try:
+        with transaction.atomic():
+            for label in ('yamb.Player', 'squash.SquashPlayer', 'sjoelen.SjoelenPlayer'):
+                _model(label).objects.filter(person=person).delete()
+            person.delete()
+    except ProtectedError:  # a game was saved for them meanwhile: the name stays on it
+        return False
     return True
 
 

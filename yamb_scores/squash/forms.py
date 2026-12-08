@@ -3,19 +3,15 @@ from django.db.models import Q
 from django.forms import formset_factory, inlineformset_factory
 
 from accounts.models import Player
+from accounts.services.players import get_or_create_person, normalise
 
 from .models import SquashMatch, SquashSet, SquashSession
 
 
 def get_or_create_player_case_insensitive(name: str) -> Player:
-    cleaned = (name or "").strip()
-    if not cleaned:
+    if not normalise(name):
         raise ValueError("Player name is required")
-
-    existing = Player.objects.filter(name__iexact=cleaned).first()
-    if existing:
-        return existing
-    return Player.objects.create(name=cleaned)
+    return get_or_create_person(name)
 
 
 class SquashMatchForm(forms.ModelForm):

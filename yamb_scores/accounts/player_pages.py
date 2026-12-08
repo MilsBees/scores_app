@@ -16,8 +16,8 @@ def list_page(request, template, players):
 
 
 def new_page(request, template, list_url):
-    form = PlayerNameForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
+    form = PlayerNameForm(request.POST if request.method == 'POST' else None)
+    if form.is_bound and form.is_valid():
         form.save()
         return redirect(list_url)
     return render(request, template, {'form': form})
@@ -26,8 +26,8 @@ def new_page(request, template, list_url):
 def edit_page(request, pk, template, list_url):
     player = get_object_or_404(Player, pk=pk)
     old_name = player.name
-    form = PlayerNameForm(request.POST or None, instance=player)
-    if request.method == 'POST' and form.is_valid():
+    form = PlayerNameForm(request.POST if request.method == 'POST' else None, instance=player)
+    if form.is_bound and form.is_valid():
         form.save()
         if player.name != old_name:
             messages.success(request, f"{old_name} is now called {player.name} in every game.")

@@ -3,12 +3,14 @@
   <strong style="color: #c33;">Are you sure you want to delete {{ player.name }}?</strong>
   {% if player.user %}<p>{{ player.name }} will no longer be linked to a login.</p>{% endif %}
   {% if games.with_others %}
-    <p>These games were played with others. They always stay, with {{ player.name }}'s name on them:</p>
-    <ul>{% for g in games.with_others %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}</ul>
+    <p>{{ games.with_others|length }} game(s) were played with others. They always stay, with {{ player.name }}'s name on them:</p>
+    <ul>{% for g in games.with_others|slice:":10" %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}
+      {% if games.with_others|length > 10 %}<li>and {{ games.with_others|length|add:"-10" }} more</li>{% endif %}</ul>
   {% endif %}
   {% if games.solo %}
-    <p>{{ player.name }} was the only player in these games:</p>
-    <ul>{% for g in games.solo %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}</ul>
+    <p>{{ player.name }} was the only player in {{ games.solo|length }} game(s):</p>
+    <ul>{% for g in games.solo|slice:":10" %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}
+      {% if games.solo|length > 10 %}<li>and {{ games.solo|length|add:"-10" }} more</li>{% endif %}</ul>
   {% endif %}
   {% if not games.with_others and not games.solo %}
     <p>{{ player.name }} has no games. The name will be removed.</p>

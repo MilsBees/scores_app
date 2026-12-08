@@ -5,6 +5,20 @@ from django.db import migrations, models
 
 from accounts.services.player_migration import backward, forward
 
+
+def check_one_scoresheet_per_person(apps, schema_editor):
+    """Two old names that became one person can't both have a sheet in the same game."""
+    from django.db.models import Count
+    sheets = apps.get_model('yamb', 'YambScoresheet').objects
+    clashes = sheets.values('game_id', 'new_player__name').annotate(n=Count('id')).filter(n__gt=1)
+    if clashes:
+        found = ', '.join(f"game #{c['game_id']}: {c['new_player__name']}" for c in clashes)
+        raise RuntimeError(
+            'Stopped: one person has two scoresheets in the same Yamb game, because two old '
+            f'player names were merged into one ({found}). Nothing was changed. Ask Claude to combine them first.'
+        )
+
+
 PERSON = 'accounts.player'
 
 
@@ -41,6 +55,7 @@ class Migration(migrations.Migration):
             forward('yamb', 'YambScoresheet', [('player', 'new_player')]),
             backward('yamb', 'YambScoresheet', 'Player', [('player', 'new_player')]),
         ),
+        migrations.RunPython(check_one_scoresheet_per_person, migrations.RunPython.noop),
         migrations.AlterUniqueTogether(name='yambscoresheet', unique_together=set()),
         migrations.RemoveField(model_name='score', name='player'),
         migrations.RemoveField(model_name='yambscoresheet', name='player'),
