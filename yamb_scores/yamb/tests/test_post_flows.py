@@ -3,7 +3,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import log_in
-from yamb.models import Game, Player, Score, YambGame, YambScoresheet
+from accounts.models import Player
+from yamb.models import Game, Score, YambGame, YambScoresheet
 
 from .factories import COMPLETE_SHEET, COMPLETE_SHEET_FINAL_SCORE, make_player, make_yamb_game
 

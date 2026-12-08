@@ -2,16 +2,17 @@ from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 
-from squash.models import SquashMatch, SquashPlayer, SquashSet
+from accounts.models import Player
+from squash.models import SquashMatch, SquashSet
 from squash.services.stats import get_leaderboard_stats
 
 
 class LeaderboardStatsServiceTests(TestCase):
     def setUp(self):
-        self.alice = SquashPlayer.objects.create(name="Alice")
-        self.bob = SquashPlayer.objects.create(name="Bob")
-        self.cara = SquashPlayer.objects.create(name="Cara")
-        self.dan = SquashPlayer.objects.create(name="Dan")
+        self.alice = Player.objects.create(name="Alice")
+        self.bob = Player.objects.create(name="Bob")
+        self.cara = Player.objects.create(name="Cara")
+        self.dan = Player.objects.create(name="Dan")
 
         # Draw match (11-point)
         match_1 = SquashMatch.objects.create(

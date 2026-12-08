@@ -1,6 +1,7 @@
 {% extends "squash/base.html" %}
 {% block content %}
   <h2>Edit Player: {{ player.name }}</h2>
+  {% include "includes/player_rename_note.html" %}
   
   {% if form.non_field_errors %}
     <div class="error-message">

@@ -3,7 +3,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import log_in
-from sjoelen.models import SjoelenGame, SjoelenPlayer, SjoelenScore
+from accounts.models import Player
+from sjoelen.models import SjoelenGame, SjoelenScore
 
 from .factories import make_player
 
@@ -69,14 +70,14 @@ class SjoelenPlayerPostTests(TestCase):
         response = self.client.post(reverse("sjoelen:new_player"), {"name": "dora"})
 
         self.assertRedirects(response, reverse("sjoelen:player_list"))
-        self.assertTrue(SjoelenPlayer.objects.filter(name="Dora").exists())
+        self.assertTrue(Player.objects.filter(name="Dora").exists())
 
     def test_duplicate_player_name_is_rejected_case_insensitive(self):
         make_player("Dora")
         response = self.client.post(reverse("sjoelen:new_player"), {"name": "DORA"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(SjoelenPlayer.objects.count(), 1)
+        self.assertEqual(Player.objects.count(), 1)
 
     def test_edit_player_renames(self):
         player = make_player("Cara")
@@ -91,9 +92,9 @@ class SjoelenPlayerPostTests(TestCase):
         response = self.client.post(reverse("sjoelen:delete_player", args=[player.pk]))
 
         self.assertRedirects(response, reverse("sjoelen:player_list"))
-        self.assertFalse(SjoelenPlayer.objects.filter(pk=player.pk).exists())
+        self.assertFalse(Player.objects.filter(pk=player.pk).exists())
 
     def test_delete_page_get_does_not_delete(self):
         player = make_player("Cara")
         self.client.get(reverse("sjoelen:delete_player", args=[player.pk]))
-        self.assertTrue(SjoelenPlayer.objects.filter(pk=player.pk).exists())
+        self.assertTrue(Player.objects.filter(pk=player.pk).exists())

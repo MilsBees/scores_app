@@ -8,7 +8,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import log_in
-from squash.models import SquashMatch, SquashPlayer, SquashSession, SquashSet
+from accounts.models import Player
+from squash.models import SquashMatch, SquashSession, SquashSet
 from squash.tests.factories import make_player
 
 
@@ -133,14 +134,14 @@ class SquashPlayerPostTests(TestCase):
 
     def test_new_player_is_saved(self):
         self.client.post(reverse("squash:new_player"), {"name": "dora"})
-        self.assertTrue(SquashPlayer.objects.filter(name__iexact="dora").exists())
+        self.assertTrue(Player.objects.filter(name__iexact="dora").exists())
 
     def test_duplicate_player_name_is_rejected_case_insensitive(self):
         make_player("Dora")
         response = self.client.post(reverse("squash:new_player"), {"name": "DORA"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(SquashPlayer.objects.count(), 1)
+        self.assertEqual(Player.objects.count(), 1)
 
     def test_edit_player_renames(self):
         player = make_player("Cara")
@@ -151,9 +152,9 @@ class SquashPlayerPostTests(TestCase):
     def test_delete_player_removes_player(self):
         player = make_player("Cara")
         self.client.post(reverse("squash:delete_player", args=[player.pk]))
-        self.assertFalse(SquashPlayer.objects.filter(pk=player.pk).exists())
+        self.assertFalse(Player.objects.filter(pk=player.pk).exists())
 
     def test_delete_page_get_does_not_delete(self):
         player = make_player("Cara")
         self.client.get(reverse("squash:delete_player", args=[player.pk]))
-        self.assertTrue(SquashPlayer.objects.filter(pk=player.pk).exists())
+        self.assertTrue(Player.objects.filter(pk=player.pk).exists())

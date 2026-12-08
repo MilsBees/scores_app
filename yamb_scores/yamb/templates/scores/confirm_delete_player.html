@@ -1,16 +1,6 @@
 {% extends "scores/base.html" %}
 {% block content %}
   <h2>Delete Player</h2>
-  
-  <div class="card" style="background: #fee; border: 2px solid #c33; margin-bottom: 1.5rem;">
-    <strong style="color: #c33;">Are you sure you want to delete this player?</strong>
-    <p>Player: <strong>{{ player.name }}</strong></p>
-    <p style="color: #666; font-size: 0.9rem;">⚠️ This action cannot be undone. All associated scores and games will be removed.</p>
-  </div>
-  
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit" class="btn-danger">Delete Player</button>
-    <a href="{% url 'scores:player_list' %}" class="btn-secondary" style="margin-left: 0.5rem;">Cancel</a>
-  </form>
+  {% url 'scores:player_list' as cancel_url %}
+  {% include "includes/player_delete_warning.html" %}
 {% endblock %}

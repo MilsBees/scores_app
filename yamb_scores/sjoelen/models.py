@@ -7,8 +7,8 @@ from accounts.services.players import link_to_person
 
 class SjoelenPlayer(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    # shared-004b: the shared player this record belongs to. Linked automatically on save
-    # and by `manage.py merge_players`. Removed again once the games use accounts.Player.
+    # shared-004b: the shared player this record belongs to. Since part 2 the games point at
+    # accounts.Player directly; this old table is kept frozen (only for rolling back) until part 4.
     person = models.ForeignKey(
         'accounts.Player', null=True, blank=True, on_delete=models.PROTECT, related_name='sjoelen_records'
     )
@@ -42,7 +42,7 @@ class SjoelenGame(models.Model):
 class SjoelenScore(models.Model):
     """Score for one player in a Sjoelen game"""
     game = models.ForeignKey(SjoelenGame, related_name='scores', on_delete=models.CASCADE)
-    player = models.ForeignKey(SjoelenPlayer, related_name='scores', on_delete=models.CASCADE)
+    player = models.ForeignKey('accounts.Player', related_name='sjoelen_scores', on_delete=models.PROTECT)
     
     round_1 = models.IntegerField(null=True, blank=True)
     round_2 = models.IntegerField(null=True, blank=True)

@@ -3,11 +3,12 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from sjoelen.models import SjoelenGame, SjoelenPlayer, SjoelenScore
+from accounts.models import Player
+from sjoelen.models import SjoelenGame, SjoelenScore
 
 
 def make_player(name):
-    return SjoelenPlayer.objects.create(name=name)
+    return Player.objects.create(name=name)
 
 
 def make_game(rounds_by_player, days_ago=0):

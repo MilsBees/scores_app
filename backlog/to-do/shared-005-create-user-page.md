@@ -24,5 +24,9 @@
 <!--Testable done conditions; avoid implementation detail.-->
 
 - [ ] A user can view their own profile
-- [ ] A person can choose to delete their account. Their solo games (they were the only player) may be removed with it; games played with others always stay, just no longer linked to the account. (Owner's decision, 2026-12-05, see shared-004b.)
+- [ ] A person can always delete their account (owner's decision, 2026-12-05, corrected 2026-12-08, see shared-004b):
+  - It is never refused because they still have games.
+  - First a warning, then "Are you sure?". Nothing is deleted before they confirm.
+  - Afterwards they are a player without an account (like Javier today): their name stays listed and on their games, and the games are no longer linked to an account.
+  - If they have solo games (they were the only player), they choose whether those are removed or kept. Games played with others always stay.
 - [ ] (Optional) Each user has a public profile with some basic info, like [here](https://www.lichess4545.com/team4545/season/48/player/MilsBees/)

@@ -1,31 +1,8 @@
 from django import forms
 from django.forms import inlineformset_factory
-from .models import SjoelenGame, SjoelenScore, SjoelenPlayer
+from accounts.models import Player
 
-
-class SjoelenPlayerForm(forms.ModelForm):
-    """Form for creating and editing players"""
-    class Meta:
-        model = SjoelenPlayer
-        fields = ['name']
-        widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Player name'})
-        }
-    
-    def clean_name(self):
-        name = self.cleaned_data.get('name', '').strip()
-        if not name:
-            raise forms.ValidationError("Player name is required.")
-        
-        # Check for case-insensitive duplicates (excluding the current instance if editing)
-        existing = SjoelenPlayer.objects.filter(name__iexact=name)
-        if self.instance.pk:
-            existing = existing.exclude(pk=self.instance.pk)
-        
-        if existing.exists():
-            raise forms.ValidationError(f"A player with the name '{name}' already exists.")
-        
-        return name.title()
+from .models import SjoelenGame, SjoelenScore
 
 
 class SjoelenGameForm(forms.ModelForm):
@@ -38,7 +15,7 @@ class SjoelenGameForm(forms.ModelForm):
 class SjoelenScoreForm(forms.ModelForm):
     """Form for entering scores for a player in a game"""
     player = forms.ModelChoiceField(
-        queryset=SjoelenPlayer.objects.all().order_by('name'),
+        queryset=Player.objects.all().order_by('name'),
         required=False,
         label="Player",
     )

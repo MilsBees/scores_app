@@ -5,7 +5,10 @@ from django.db.models import Sum, Count, Q, Case, When, IntegerField, F, Max
 from django.urls import reverse
 from django.http import JsonResponse
 from datetime import datetime, timedelta, date
-from ..models import SquashMatch, SquashSet, SquashPlayer, SquashSession
+from accounts import player_pages
+from accounts.models import Player
+from ..models import SquashMatch, SquashSet, SquashSession
+from ..services.players import listed_players, squash_players
 from ..services.stats import get_leaderboard_stats
 from ..forms import (
     SquashMatchForm,
@@ -276,7 +279,7 @@ def h2h(request):
     if set_type_filter not in ('11', '21'):
         set_type_filter = None
     
-    players = SquashPlayer.objects.all().order_by('name')
+    players = squash_players().order_by('name')
     selected_player = None
     h2h_data = []
 
@@ -299,7 +302,7 @@ def h2h(request):
     
     selected_player_id = request.GET.get('player')
     if selected_player_id:
-        selected_player = get_object_or_404(SquashPlayer, id=selected_player_id)
+        selected_player = get_object_or_404(Player, id=selected_player_id)
         
         # Get all opponents - filter by set_type if specified
         opponent_matches = SquashMatch.objects.filter(
@@ -308,7 +311,7 @@ def h2h(request):
         if set_type_filter:
             opponent_matches = opponent_matches.filter(set_type=set_type_filter)
         
-        opponents = SquashPlayer.objects.filter(
+        opponents = Player.objects.filter(
             Q(squash_matches_as_p1__in=opponent_matches, squash_matches_as_p1__player_2=selected_player) |
             Q(squash_matches_as_p2__in=opponent_matches, squash_matches_as_p2__player_1=selected_player)
         ).distinct().order_by('name')
@@ -407,55 +410,25 @@ def h2h(request):
 
 
 def player_list(request):
-    """List all players"""
-    players = SquashPlayer.objects.all().order_by('name')
-    return render(request, 'squash/player_list.html', {'players': players})
+    """The people who played Squash, plus brand-new players (shared list, shared-004b)."""
+    return player_pages.list_page(request, 'squash/player_list.html', listed_players())
 
 
 @login_required
 def new_player(request):
-    """Create a new player"""
-    if request.method == 'POST':
-        from ..forms import SquashPlayerForm
-        form = SquashPlayerForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('squash:player_list'))
-    else:
-        from ..forms import SquashPlayerForm
-        form = SquashPlayerForm()
-    
-    return render(request, 'squash/new_player.html', {'form': form})
+    return player_pages.new_page(request, 'squash/new_player.html', reverse('squash:player_list'))
 
 
 @login_required
 def edit_player(request, pk):
-    """Edit a player"""
-    player = get_object_or_404(SquashPlayer, pk=pk)
-    
-    if request.method == 'POST':
-        from ..forms import SquashPlayerForm
-        form = SquashPlayerForm(request.POST, instance=player)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('squash:player_list'))
-    else:
-        from ..forms import SquashPlayerForm
-        form = SquashPlayerForm(instance=player)
-    
-    return render(request, 'squash/edit_player.html', {'form': form, 'player': player})
+    """Renames the person in every game."""
+    return player_pages.edit_page(request, pk, 'squash/edit_player.html', reverse('squash:player_list'))
 
 
 @login_required
 def delete_player(request, pk):
-    """Delete a player"""
-    player = get_object_or_404(SquashPlayer, pk=pk)
-    
-    if request.method == 'POST':
-        player.delete()
-        return redirect(reverse('squash:player_list'))
-    
-    return render(request, 'squash/delete_player.html', {'player': player})
+    """Never refused because of games; see accounts.services.player_games.remove_player."""
+    return player_pages.delete_page(request, pk, 'squash/delete_player.html', reverse('squash:player_list'))
 
 
 def statistics(request):
@@ -488,12 +461,12 @@ def statistics(request):
     high_score = max(all_set_scores) if all_set_scores else None
     low_score = min(all_set_scores) if all_set_scores else None
     
-    # Get all players with match counts
-    players = SquashPlayer.objects.all().order_by('name')
+    # Everyone who played Squash (the player list is shared with the other games)
+    players = squash_players().order_by('name')
     
     # Count unique players (filtered by set_type if specified)
     if set_type_filter:
-        unique_players_count = SquashPlayer.objects.filter(
+        unique_players_count = Player.objects.filter(
             Q(squash_matches_as_p1__set_type=set_type_filter) |
             Q(squash_matches_as_p2__set_type=set_type_filter)
         ).distinct().count()

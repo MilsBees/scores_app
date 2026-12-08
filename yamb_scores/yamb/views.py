@@ -6,8 +6,11 @@ from django.urls import reverse
 from django.forms import inlineformset_factory
 from datetime import date, timedelta
 from statistics import median
-from .models import Game, Player, Score, YambGame, YambScoresheet
-from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, PlayerForm, ScoreForm
+from accounts import player_pages
+from accounts.models import Player
+from .models import Game, Score, YambGame, YambScoresheet
+from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
+from .services.players import listed_players, yamb_players
 
 def index(request):
     return render(request, 'scores/index.html')
@@ -87,19 +90,19 @@ def leaderboard(request):
     
     # Annotate players with stats
     players = Player.objects.annotate(
-        avg_score=Avg('scores__score'),
-        best_score=Max('scores__score'),
-        games_played=Count('scores__game', distinct=True),
+        avg_score=Avg('yamb_scores__score'),
+        best_score=Max('yamb_scores__score'),
+        games_played=Count('yamb_scores__game', distinct=True),
     )
     
     # Filter out players with fewer than 5 games unless show_all is True
-    if not show_all:
-        players = players.filter(games_played__gte=5)
+    # (everyone shares one player list, so "all" means everyone with a Yamb score)
+    players = players.filter(games_played__gte=1 if show_all else 5)
     
     # Calculate median for each player and add to the queryset
     player_list = []
     for player in players:
-        scores = list(player.scores.values_list('score', flat=True))
+        scores = list(player.yamb_scores.values_list('score', flat=True))
         if scores:
             player.median_score = median(scores)
         else:
@@ -238,7 +241,7 @@ def delete_yamb_scoresheet(request, game_pk, scoresheet_pk):
 def player_stats(request):
     """Landing + detail page for player statistics based on Game/Score (same source as leaderboard)."""
     players = (
-        Player.objects.annotate(games_played=Count("scores__game", distinct=True)).order_by("name")
+        yamb_players().annotate(games_played=Count("yamb_scores__game", distinct=True)).order_by("name")
     )
 
     selected_player = None
@@ -285,51 +288,25 @@ def player_stats(request):
 
 
 def player_list(request):
-    """List all players"""
-    players = Player.objects.all().order_by('name')
-    return render(request, 'scores/player_list.html', {'players': players})
+    """The people who played Yamb, plus brand-new players (shared list, shared-004b)."""
+    return player_pages.list_page(request, 'scores/player_list.html', listed_players())
 
 
 @login_required
 def new_player(request):
-    """Create a new player"""
-    if request.method == 'POST':
-        form = PlayerForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('scores:player_list'))
-    else:
-        form = PlayerForm()
-    
-    return render(request, 'scores/new_player.html', {'form': form})
+    return player_pages.new_page(request, 'scores/new_player.html', reverse('scores:player_list'))
 
 
 @login_required
 def edit_player(request, pk):
-    """Edit an existing player"""
-    player = get_object_or_404(Player, pk=pk)
-    
-    if request.method == 'POST':
-        form = PlayerForm(request.POST, instance=player)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('scores:player_list'))
-    else:
-        form = PlayerForm(instance=player)
-    
-    return render(request, 'scores/edit_player.html', {'form': form, 'player': player})
+    """Renames the person in every game."""
+    return player_pages.edit_page(request, pk, 'scores/edit_player.html', reverse('scores:player_list'))
 
 
 @login_required
 def delete_player(request, pk):
-    """Delete a player"""
-    player = get_object_or_404(Player, pk=pk)
-    
-    if request.method == 'POST':
-        player.delete()
-        return redirect(reverse('scores:player_list'))
-    
-    return render(request, 'scores/confirm_delete_player.html', {'player': player})
+    """Never refused because of games; see accounts.services.player_games.remove_player."""
+    return player_pages.delete_page(request, pk, 'scores/confirm_delete_player.html', reverse('scores:player_list'))
 
 
 def yamb_statistics(request):
@@ -366,8 +343,8 @@ def yamb_statistics(request):
     
     # Player stats with standard deviation
     players = Player.objects.annotate(
-        avg_score=Avg('scores__score'),
-        games_played=Count('scores'),
+        avg_score=Avg('yamb_scores__score'),
+        games_played=Count('yamb_scores'),
     ).filter(games_played__gt=0).order_by('-avg_score')
     
     # Count unique players
@@ -377,7 +354,7 @@ def yamb_statistics(request):
     player_stats = []
     player_box_data = {}
     for player in players:
-        player_scores = list(player.scores.values_list('score', flat=True))
+        player_scores = list(player.yamb_scores.values_list('score', flat=True))
         if player_scores and len(player_scores) > 1:
             try:
                 std_dev = stdev(player_scores)

@@ -1,0 +1,132 @@
+"""Each game's Players pages work on the one shared player list (shared-004b part 2)."""
+from django.test import TestCase
+from django.urls import reverse
+
+from accounts.models import Player
+from accounts.tests.helpers import log_in
+from sjoelen.tests.factories import make_game as make_sjoelen_game
+from squash.models import SquashMatch
+from squash.tests.factories import make_match
+from yamb.models import Game
+from yamb.tests.factories import make_game as make_yamb_game, make_yamb_game as make_scoresheet_game
+
+APPS = ['scores', 'squash', 'sjoelen']  # URL namespaces; "scores" is Yamb
+
+
+class PlayerListTests(TestCase):
+    def setUp(self):
+        self.anna = Player.objects.create(name='Anna')   # plays Yamb
+        self.bram = Player.objects.create(name='Bram')   # plays Squash with Cleo
+        self.cleo = Player.objects.create(name='Cleo')
+        self.dirk = Player.objects.create(name='Dirk')   # brand new, no games yet
+        self.eva = Player.objects.create(name='Eva')     # plays Sjoelen
+        make_yamb_game({self.anna: 300})
+        make_match(self.bram, self.cleo, [(11, 5)])
+        make_sjoelen_game({self.eva: (10, 10, 10)})
+
+    def names_on(self, namespace):
+        response = self.client.get(reverse(f'{namespace}:player_list'))
+        return [p.name for p in response.context['players']]
+
+    def test_each_game_lists_its_own_players_plus_brand_new_ones(self):
+        self.assertEqual(self.names_on('scores'), ['Anna', 'Dirk'])
+        self.assertEqual(self.names_on('squash'), ['Bram', 'Cleo', 'Dirk'])
+        self.assertEqual(self.names_on('sjoelen'), ['Dirk', 'Eva'])
+
+    def test_yamb_scoresheet_players_count_as_yamb_players(self):
+        make_scoresheet_game([self.eva])
+        self.assertIn('Eva', self.names_on('scores'))
+
+
+class AddPlayerTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+
+    def test_adding_in_any_game_creates_one_shared_player(self):
+        for namespace in APPS:
+            name = f'New {namespace}'
+            response = self.client.post(reverse(f'{namespace}:new_player'), {'name': name})
+            self.assertRedirects(response, reverse(f'{namespace}:player_list'))
+        self.assertEqual(Player.objects.count(), 3)
+
+    def test_name_that_already_exists_in_another_game_is_refused(self):
+        guus = Player.objects.create(name='Guus')
+        make_match(guus, Player.objects.create(name='Milan'), [(11, 5)])
+
+        for namespace in APPS:
+            response = self.client.post(reverse(f'{namespace}:new_player'), {'name': ' guus '})
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'already exists')
+        self.assertEqual(Player.objects.filter(name__iexact='guus').count(), 1)
+
+
+class EditPlayerTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+        self.guus = Player.objects.create(name='Guus')
+
+    def test_page_says_the_name_changes_in_every_game(self):
+        for namespace in APPS:
+            response = self.client.get(reverse(f'{namespace}:edit_player', args=[self.guus.pk]))
+            self.assertContains(response, 'changes the name in every game')
+
+    def test_rename_shows_everywhere(self):
+        make_yamb_game({self.guus: 300})
+        make_match(self.guus, Player.objects.create(name='Milan'), [(11, 5)])
+
+        self.client.post(reverse('squash:edit_player', args=[self.guus.pk]), {'name': 'Guus B'})
+
+        self.assertEqual(Game.objects.get().scores.get().player.name, 'Guus B')
+        self.assertEqual(SquashMatch.objects.get().player_1.name, 'Guus B')
+
+    def test_rename_to_someone_elses_name_is_refused(self):
+        Player.objects.create(name='Milan')
+        response = self.client.post(reverse('scores:edit_player', args=[self.guus.pk]), {'name': 'MILAN'})
+        self.assertContains(response, 'already exists')
+        self.guus.refresh_from_db()
+        self.assertEqual(self.guus.name, 'Guus')
+
+
+class DeletePlayerTests(TestCase):
+    def setUp(self):
+        log_in(self.client)
+        self.guus = Player.objects.create(name='Guus')
+        self.milan = Player.objects.create(name='Milan')
+
+    def test_warning_page_lists_games_and_asks_if_sure(self):
+        make_yamb_game({self.guus: 300})
+        make_match(self.guus, self.milan, [(11, 5)])
+
+        for namespace in APPS:
+            response = self.client.get(reverse(f'{namespace}:delete_player', args=[self.guus.pk]))
+            self.assertContains(response, 'Are you sure')
+            self.assertContains(response, 'Squash')        # game with others
+            self.assertContains(response, 'Yamb')          # solo game
+            self.assertContains(response, 'name="solo_games"')
+        self.assertTrue(Player.objects.filter(pk=self.guus.pk).exists())  # GET changes nothing
+
+    def test_never_refused_and_keeps_games_with_others(self):
+        make_match(self.guus, self.milan, [(11, 5)])
+
+        response = self.client.post(reverse('sjoelen:delete_player', args=[self.guus.pk]),
+                                    {'solo_games': 'remove'}, follow=True)
+
+        self.assertRedirects(response, reverse('sjoelen:player_list'))
+        self.assertContains(response, 'stays on')
+        self.assertEqual(SquashMatch.objects.get().player_1.name, 'Guus')
+
+    def test_keep_solo_games_is_the_default(self):
+        make_yamb_game({self.guus: 300})
+        self.client.post(reverse('scores:delete_player', args=[self.guus.pk]))
+        self.assertEqual(Game.objects.count(), 1)
+        self.assertTrue(Player.objects.filter(pk=self.guus.pk).exists())
+
+    def test_remove_solo_games_then_name_is_gone(self):
+        make_yamb_game({self.guus: 300})
+
+        response = self.client.post(reverse('scores:delete_player', args=[self.guus.pk]),
+                                    {'solo_games': 'remove'}, follow=True)
+
+        self.assertContains(response, 'has been deleted')
+        self.assertEqual(Game.objects.count(), 0)
+        self.assertFalse(Player.objects.filter(pk=self.guus.pk).exists())

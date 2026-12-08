@@ -21,8 +21,13 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
   - **Guest player:** just a name (for casual or one-time players), recorded by someone with an account.
 - [x] Deleting a login account never deletes the player or any game; the link is just cleared. *(PR 1)*
 - [x] Existing players can be merged by name (ignoring spaces and capitals) without touching any game or score: a dry-run report on the server first, then `--apply`. *(PR 1: `manage.py merge_players`)*
-- [ ] Yamb, Squash and Sjoelen use `accounts.Player`. All views, forms, templates, stats and admin work as before. *(PR 2)*
-- [ ] Deleting a player never removes games played with others: it's refused while they have any. Their solo games may be removed with them. *(PR 2)*
+- [x] Yamb, Squash and Sjoelen use `accounts.Player`. All views, forms, templates, stats and admin work as before. *(PR 2)*
+- [x] Deleting a player is never refused because they still have games (owner's correction, 2026-12-08). *(PR 2)*
+  - First a warning, then "Are you sure?". Nothing is deleted before confirming.
+  - Any link to a login account is removed.
+  - Solo games (they were the only player): the person deleting chooses to remove or keep them.
+  - Games played with others always stay, with the name still on them.
+  - The name only disappears completely once it has no games left.
 - [ ] Players are picked with a type-to-search box over everyone, with "add as new player" for unknown names. *(PR 3)*
 - [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*
 - [ ] Every migration is reversible; each deploy has a backup-restore path and the merge has a dry run on the server (owner's choice: no copy of the production database).

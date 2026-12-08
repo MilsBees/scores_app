@@ -3,7 +3,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from yamb.models import Game, Player, Score, YambGame, YambScoresheet
+from accounts.models import Player
+from yamb.models import Game, Score, YambGame, YambScoresheet
 
 # A fully filled-in scoresheet that passes every form rule.
 # Expected totals (current scoring rules):

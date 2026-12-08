@@ -2,54 +2,31 @@ from django import forms
 from django.db.models import Q
 from django.forms import formset_factory, inlineformset_factory
 
-from .models import SquashMatch, SquashSet, SquashPlayer, SquashSession
+from accounts.models import Player
+
+from .models import SquashMatch, SquashSet, SquashSession
 
 
-def get_or_create_player_case_insensitive(name: str) -> SquashPlayer:
+def get_or_create_player_case_insensitive(name: str) -> Player:
     cleaned = (name or "").strip()
     if not cleaned:
         raise ValueError("Player name is required")
 
-    existing = SquashPlayer.objects.filter(name__iexact=cleaned).first()
+    existing = Player.objects.filter(name__iexact=cleaned).first()
     if existing:
         return existing
-    return SquashPlayer.objects.create(name=cleaned)
-
-
-class SquashPlayerForm(forms.ModelForm):
-    """Form for creating and editing players"""
-    class Meta:
-        model = SquashPlayer
-        fields = ['name']
-        widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Player name'})
-        }
-    
-    def clean_name(self):
-        name = self.cleaned_data.get('name', '').strip()
-        if not name:
-            raise forms.ValidationError("Player name is required.")
-        
-        # Check for case-insensitive duplicates (excluding the current instance if editing)
-        existing = SquashPlayer.objects.filter(name__iexact=name)
-        if self.instance.pk:
-            existing = existing.exclude(pk=self.instance.pk)
-        
-        if existing.exists():
-            raise forms.ValidationError(f"A player with the name '{name}' already exists.")
-        
-        return name.title()
+    return Player.objects.create(name=cleaned)
 
 
 class SquashMatchForm(forms.ModelForm):
     player_1 = forms.ModelChoiceField(
-        queryset=SquashPlayer.objects.all().order_by('name'),
+        queryset=Player.objects.all().order_by('name'),
         required=True,
         label="Player 1",
         error_messages={"required": "Player 1 is required."},
     )
     player_2 = forms.ModelChoiceField(
-        queryset=SquashPlayer.objects.all().order_by('name'),
+        queryset=Player.objects.all().order_by('name'),
         required=True,
         label="Player 2",
         error_messages={"required": "Player 2 is required."},
@@ -128,13 +105,13 @@ class SquashSessionForm(forms.ModelForm):
 
 class SquashSessionSetEntryForm(forms.Form):
     player_a = forms.ModelChoiceField(
-        queryset=SquashPlayer.objects.all().order_by('name'),
+        queryset=Player.objects.all().order_by('name'),
         required=True,
         label="Player A",
         error_messages={"required": "Player A is required."},
     )
     player_b = forms.ModelChoiceField(
-        queryset=SquashPlayer.objects.all().order_by('name'),
+        queryset=Player.objects.all().order_by('name'),
         required=True,
         label="Player B",
         error_messages={"required": "Player B is required."},

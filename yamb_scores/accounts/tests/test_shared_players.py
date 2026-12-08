@@ -39,12 +39,8 @@ class SharedPlayerModelTests(TestCase):
 
     def test_deleting_the_login_account_keeps_the_player_and_their_games(self):
         user = get_user_model().objects.create_user('guus', password='x-123456789')
-        squash_guus = SquashPlayer.objects.create(name='Guus')
-        squash_milan = SquashPlayer.objects.create(name='Milan')
-        make_match(squash_guus, squash_milan, [(11, 5)])
-        person = squash_guus.person
-        person.user = user
-        person.save()
+        person = Player.objects.create(name='Guus', user=user)
+        make_match(person, Player.objects.create(name='Milan'), [(11, 5)])
 
         user.delete()
 
@@ -77,10 +73,6 @@ class MergePlayersCommandTests(TestCase):
         self.sjoelen_milan = unlinked(SjoelenPlayer, 'MILAN')
         self.squash_guus = unlinked(SquashPlayer, 'Guus')
         self.yamb_milan_b = unlinked(YambPlayer, 'Milan B.')
-        make_yamb_game({self.yamb_milan: 300, self.yamb_milan_b: 250})
-        make_match(self.squash_milan, self.squash_guus, [(11, 7), (9, 11)])
-        make_sjoelen_game({self.sjoelen_milan: (20, 30, 40)})
-        self.counts = self._counts()
 
     def _counts(self):
         return (Score.objects.count(), SquashMatch.objects.count(), SquashSet.objects.count(), SjoelenScore.objects.count())
@@ -104,8 +96,17 @@ class MergePlayersCommandTests(TestCase):
         self.assertEqual(sorted(Player.objects.values_list('name', flat=True)), ['Guus', 'Milan', 'Milan B.'])
 
     def test_games_and_scores_are_untouched(self):
+        # Since part 2 the games point at shared players; the merge only touches the old records.
+        zed, yan = Player.objects.create(name='Zed'), Player.objects.create(name='Yan')
+        game = make_yamb_game({zed: 300, yan: 250})
+        make_match(zed, yan, [(11, 7), (9, 11)])
+        make_sjoelen_game({zed: (20, 30, 40)})
+        counts = self._counts()
+
         run('--apply')
-        self.assertEqual(self._counts(), self.counts)
+
+        self.assertEqual(self._counts(), counts)
+        self.assertEqual(sorted(s.player.name for s in game.scores.all()), ['Yan', 'Zed'])
 
     def test_running_again_is_safe(self):
         run('--apply')
@@ -136,8 +137,9 @@ class PlayerAdminTests(TestCase):
     def test_admin_list_shows_which_games_someone_plays(self):
         get_user_model().objects.create_superuser('owner', password='owner-password-1')
         self.client.login(username='owner', password='owner-password-1')
-        YambPlayer.objects.create(name='Mama')
-        SjoelenPlayer.objects.create(name='Mama')
+        mama = Player.objects.create(name='Mama')
+        make_yamb_game({mama: 300})
+        make_sjoelen_game({mama: (20, 30, 40)})
         response = self.client.get(reverse('admin:accounts_player_changelist'))
         self.assertContains(response, 'Yamb, Sjoelen')
 

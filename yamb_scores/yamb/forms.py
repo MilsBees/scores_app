@@ -1,7 +1,9 @@
 from django import forms
 from django.forms import inlineformset_factory
 from django.core.exceptions import ValidationError
-from .models import Game, Score, Player, YambGame, YambScoresheet
+from accounts.models import Player
+
+from .models import Game, Score, YambGame, YambScoresheet
 
 
 class FriendlyErrorMixin:
@@ -25,31 +27,6 @@ class GameForm(forms.ModelForm):
     class Meta:
         model = Game
         fields = []
-
-
-class PlayerForm(forms.ModelForm):
-    """Form for creating and editing players"""
-    class Meta:
-        model = Player
-        fields = ['name']
-        widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Player name'})
-        }
-    
-    def clean_name(self):
-        name = self.cleaned_data.get('name', '').strip()
-        if not name:
-            raise forms.ValidationError("Player name is required.")
-        
-        # Check for case-insensitive duplicates (excluding the current instance if editing)
-        existing = Player.objects.filter(name__iexact=name)
-        if self.instance.pk:
-            existing = existing.exclude(pk=self.instance.pk)
-        
-        if existing.exists():
-            raise forms.ValidationError(f"A player with the name '{name}' already exists.")
-        
-        return name.title()
 
 
 class ScoreForm(FriendlyErrorMixin, forms.ModelForm):
