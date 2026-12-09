@@ -1,8 +1,12 @@
 """A player's games across Yamb, Squash and Sjoelen, and deleting a player (shared-004b part 2).
 
-Owner's rules (2026-12-08): deleting is never refused because of games. Any login link is
-removed; solo games are removed or kept, as chosen; games played with others always stay, with
-the name on them. The name only disappears completely once it has no games left.
+Owner's rules (2026-12-08): deleting is never refused because of games. Solo games are removed
+or kept, as chosen; games played with others always stay, with the name on them. The name only
+disappears completely once it has no games left.
+
+A login account is left alone (owner's choice, 2026-12-09): anyone logged in can delete a player,
+so a player with an account keeps their name. Only the person themselves (shared-005) or the
+owner in admin deletes an account; the player then stays, without an account.
 
 The person is shared, so this is the one place that knows about every game's tables.
 """
@@ -77,15 +81,12 @@ def has_games(person):
 def remove_player(person, remove_solo_games):
     """Delete a player by the owner's rules. Returns True if the name is gone completely."""
     games = games_of(person)
-    if person.user_id is not None:
-        person.user = None
-        person.save(update_fields=['user'])
     if remove_solo_games:
         for game in games.solo_games:
             game.delete()
     elif games.solo:
         return False
-    if games.with_others:
+    if games.with_others or person.user_id is not None:
         return False
     # No games left: also remove the frozen per-game records (part 1), which point at this person.
     try:

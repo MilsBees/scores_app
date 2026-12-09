@@ -24,11 +24,11 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
 - [x] Yamb, Squash and Sjoelen use `accounts.Player`. All views, forms, templates, stats and admin work as before. *(PR 2)*
 - [x] Deleting a player is never refused because they still have games (owner's correction, 2026-12-08). *(PR 2)*
   - First a warning, then "Are you sure?". Nothing is deleted before confirming.
-  - Any link to a login account is removed.
+  - A login account is left alone, and a player with one keeps their name (owner's choice, 2026-12-09). Only the person themselves (shared-005) or the owner in admin deletes an account.
   - Solo games (they were the only player): the person deleting chooses to remove or keep them.
   - Games played with others always stay, with the name still on them.
   - The name only disappears completely once it has no games left.
-  - The messages say plainly that the login account is no longer attached to the name, and that nothing changed when nothing could be removed (owner's review, 2026-12-09).
+  - The messages say plainly why a name stays, and that nothing changed when nothing could be removed (owner's review, 2026-12-09).
 - [x] Every game's Players page lists everyone, the same as the player dropdowns; stats only show who played that game (owner's review, 2026-12-09). *(PR 2)*
 - [ ] Players are picked with a type-to-search box over everyone, with "add as new player" for unknown names. *(PR 3)*
 - [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*

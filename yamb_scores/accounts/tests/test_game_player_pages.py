@@ -135,26 +135,44 @@ class DeletePlayerTests(TestCase):
     def link_login(self):
         self.guus.user = get_user_model().objects.create(username='guus')
         self.guus.save()
+        return self.guus.user
 
-    def test_warning_says_the_login_will_no_longer_be_attached(self):
+    def test_warning_explains_the_account_is_left_alone(self):
+        self.link_login()
+        make_yamb_game({self.guus: 300})
+        response = self.client.get(reverse('scores:delete_player', args=[self.guus.pk]))
+        self.assertContains(response, 'Guus has a login account, so the name stays')
+        self.assertContains(response, 'name="solo_games"')  # solo games can still be removed
+
+    def test_with_login_and_nothing_to_remove_there_is_no_delete_button(self):
         self.link_login()
         make_match(self.guus, self.milan, [(11, 5)])
         response = self.client.get(reverse('squash:delete_player', args=[self.guus.pk]))
-        self.assertContains(response, 'login account will no longer be attached to the name Guus')
-        self.assertContains(response, 'as a player without an account')
+        self.assertContains(response, 'Guus has a login account, so the name stays')
+        self.assertNotContains(response, 'Yes, delete')
 
-    def test_with_login_and_games_the_login_is_detached_and_the_name_stays(self):
-        self.link_login()
+    def test_with_login_the_account_and_name_stay(self):
+        user = self.link_login()
         make_match(self.guus, self.milan, [(11, 5)])
 
         response = self.client.post(reverse('squash:delete_player', args=[self.guus.pk]), follow=True)
 
-        self.assertContains(response, 'login account is no longer attached to the name Guus')
-        self.assertContains(response, 'Guus is now a player without an account')
-        self.assertNotContains(response, 'Nothing has changed')
+        self.assertContains(response, "Guus can&#x27;t be removed, because Guus has a login account")
+        self.assertContains(response, 'Nothing has changed')
         self.guus.refresh_from_db()
-        self.assertIsNone(self.guus.user)
-        self.assertTrue(get_user_model().objects.filter(username='guus').exists())  # account itself stays
+        self.assertEqual(self.guus.user, user)
+
+    def test_with_login_removed_solo_games_are_mentioned(self):
+        self.link_login()
+        make_yamb_game({self.guus: 300})
+
+        response = self.client.post(reverse('scores:delete_player', args=[self.guus.pk]),
+                                    {'solo_games': 'remove'}, follow=True)
+
+        self.assertContains(response, 'The games where Guus was the only player were removed')
+        self.assertContains(response, 'because Guus has a login account')
+        self.assertEqual(Game.objects.count(), 0)
+        self.assertTrue(Player.objects.filter(pk=self.guus.pk).exists())
 
     def test_without_login_and_with_games_nothing_changes_and_it_says_so(self):
         make_match(self.guus, self.milan, [(11, 5)])

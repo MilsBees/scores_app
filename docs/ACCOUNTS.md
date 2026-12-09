@@ -74,10 +74,10 @@ Every game's **Players** page works on the one shared list:
 - **Add** refuses a name that already exists in any game (capitals and spaces don't matter).
 - **Edit** changes the name in every game at once. The page says so.
 - **Delete** is never refused because the person still has games. It first shows a warning with all their games and asks "Are you sure?". Then:
-  - any login account is no longer attached to the name (the account itself is not deleted);
   - for games where they were the only player, you choose: keep them or remove them;
   - games played with others always stay, with the name on them;
-  - the name only disappears completely once it has no games left. Otherwise they stay listed as a player without an account (like Javier).
+  - the name only disappears completely once it has no games left;
+  - a player with a login account always keeps their name, and the account is left alone. Anyone logged in can press Delete, so only you (in admin) or, later, the person themselves (shared-005) can delete an account. Once the account is deleted, the player stays without an account (like Javier).
 
 Delete players there, not in admin: admin refuses to delete a player who still has games, so nothing can be wiped by accident.
 

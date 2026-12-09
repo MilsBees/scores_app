@@ -1,7 +1,8 @@
 """Deleting a player (shared-004b part 2, owner's rules of 2026-12-08).
 
 - Never refused because the player still has games.
-- Any login link is removed.
+- A login account is left alone (owner's choice, 2026-12-09): a player with one keeps their name.
+  Only the person themselves (shared-005) or the owner in admin deletes an account.
 - Solo games (they were the only player): removed or kept, as chosen.
 - Games played with others always stay, with the name on them.
 - The name only disappears completely once it has no games left.
@@ -63,17 +64,32 @@ class RemovePlayerTests(TestCase):
         self.assertFalse(removed)  # the name stays on the shared game
         self.assertEqual(SquashMatch.objects.get().player_1, self.guus)
 
-    def test_login_link_is_always_removed(self):
+    def link_login(self):
         user = get_user_model().objects.create_user('guus', password='x-123456789')
         self.guus.user = user
         self.guus.save()
+        return user
+
+    def test_login_account_is_left_alone(self):
+        user = self.link_login()
         make_match(self.guus, self.milan, [(11, 5)])
 
-        remove_player(self.guus, remove_solo_games=False)
+        removed = remove_player(self.guus, remove_solo_games=False)
 
+        self.assertFalse(removed)
         self.guus.refresh_from_db()
-        self.assertIsNone(self.guus.user)
-        self.assertTrue(get_user_model().objects.filter(username='guus').exists())
+        self.assertEqual(self.guus.user, user)
+
+    def test_player_with_login_keeps_the_name_but_solo_games_can_go(self):
+        user = self.link_login()
+        make_yamb_game({self.guus: 300})
+
+        removed = remove_player(self.guus, remove_solo_games=True)
+
+        self.assertFalse(removed)
+        self.assertEqual(Game.objects.count(), 0)
+        self.guus.refresh_from_db()
+        self.assertEqual(self.guus.user, user)
 
     def test_solo_games_kept_when_chosen(self):
         make_yamb_game({self.guus: 300})
