@@ -1,0 +1,42 @@
+{# The delete warning for every game's Players page (shared-004b part 2). Needs: player, games, cancel_url. #}
+<div class="card" style="background: #fee; border: 2px solid #c33; margin-bottom: 1.5rem;">
+  <strong style="color: #c33;">Are you sure you want to delete {{ player.name }}?</strong>
+  {% if player.user %}<p>{{ player.name }} has a login account, so the name stays. Only {{ player.name }} or an admin can delete the account.</p>{% endif %}
+  {% if games.with_others %}
+    <p>{{ games.with_others|length }} game(s) were played with others. They always stay, with {{ player.name }}'s name on them:</p>
+    <ul>{% for g in games.with_others|slice:":10" %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}
+      {% if games.with_others|length > 10 %}<li>and {{ games.with_others|length|add:"-10" }} more</li>{% endif %}</ul>
+  {% endif %}
+  {% if games.solo %}
+    <p>{{ player.name }} was the only player in {{ games.solo|length }} game(s):</p>
+    <ul>{% for g in games.solo|slice:":10" %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}
+      {% if games.solo|length > 10 %}<li>and {{ games.solo|length|add:"-10" }} more</li>{% endif %}</ul>
+  {% endif %}
+  {% if not games.with_others and not games.solo and not player.user %}
+    <p>{{ player.name }} has no games. The name will be removed.</p>
+  {% endif %}
+</div>
+
+<form method="post" class="card">
+  {% csrf_token %}
+  {% if games.solo %}
+    <p><strong>What should happen to the games where {{ player.name }} was the only player?</strong></p>
+    <label style="display: block; margin-bottom: 0.5rem;">
+      <input type="radio" name="solo_games" value="keep" checked> Keep them, with {{ player.name }}'s name on them
+    </label>
+    <label style="display: block; margin-bottom: 1rem;">
+      <input type="radio" name="solo_games" value="remove"> Remove them (this cannot be undone)
+    </label>
+  {% endif %}
+  {% if games.with_others or games.solo %}{% if not player.user %}
+    <p style="color: #666; font-size: 0.9rem;">If {{ player.name }} still has games afterwards, the name stays in the player list and on those games.</p>
+  {% endif %}{% endif %}
+  <div style="display: flex; gap: 1rem;">
+    {% if player.user and not games.solo %}
+      <a href="{{ cancel_url }}" class="btn-secondary">Back</a>
+    {% else %}
+      <button type="submit" class="btn-danger">{% if player.user %}Continue{% else %}Yes, delete{% endif %}</button>
+      <a href="{{ cancel_url }}" class="btn-secondary">Cancel</a>
+    {% endif %}
+  </div>
+</form>

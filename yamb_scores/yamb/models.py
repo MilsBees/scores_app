@@ -4,8 +4,8 @@ from accounts.services.players import link_to_person
 
 class Player(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    # shared-004b: the shared player this record belongs to. Linked automatically on save
-    # and by `manage.py merge_players`. Removed again once the games use accounts.Player.
+    # shared-004b: the shared player this record belongs to. Since part 2 the games point at
+    # accounts.Player directly; this old table is kept frozen (only for rolling back) until part 4.
     person = models.ForeignKey(
         'accounts.Player', null=True, blank=True, on_delete=models.PROTECT, related_name='yamb_records'
     )
@@ -27,7 +27,7 @@ class Game(models.Model):
 
 class Score(models.Model):
     game = models.ForeignKey(Game, related_name='scores', on_delete=models.CASCADE)
-    player = models.ForeignKey(Player, related_name='scores', on_delete=models.CASCADE)
+    player = models.ForeignKey('accounts.Player', related_name='yamb_scores', on_delete=models.PROTECT)
     score = models.IntegerField()
 
     class Meta:
@@ -49,7 +49,7 @@ class YambGame(models.Model):
 class YambScoresheet(models.Model):
     """Individual scoresheet for one player in a Yamb game"""
     game = models.ForeignKey(YambGame, related_name='yamb_scoresheets', on_delete=models.CASCADE)
-    player = models.ForeignKey(Player, related_name='yamb_scoresheets', on_delete=models.CASCADE)
+    player = models.ForeignKey('accounts.Player', related_name='yamb_scoresheets', on_delete=models.PROTECT)
     
     # Row 1
     row_1_down = models.IntegerField(null=True, blank=True)

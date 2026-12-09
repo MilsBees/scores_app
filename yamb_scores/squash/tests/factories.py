@@ -1,11 +1,12 @@
 """Small helpers that create realistic Squash data for tests."""
 from datetime import date, timedelta
 
-from squash.models import SquashMatch, SquashPlayer, SquashSession, SquashSet
+from accounts.models import Player
+from squash.models import SquashMatch, SquashSession, SquashSet
 
 
 def make_player(name):
-    return SquashPlayer.objects.create(name=name)
+    return Player.objects.create(name=name)
 
 
 def make_match(player_1, player_2, sets, set_type="11", date_played=None, session=None):

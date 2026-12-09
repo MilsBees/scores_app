@@ -1,0 +1,5 @@
+{% if messages %}
+  {% for message in messages %}
+    <div class="card" role="status" style="background: #e8f5e9; border: 2px solid #4caf50; margin-bottom: 1rem;">{{ message }}</div>
+  {% endfor %}
+{% endif %}

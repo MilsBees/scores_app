@@ -5,8 +5,11 @@ from django.db import transaction
 from django.db.models import Avg, Max, Count, F, ExpressionWrapper, IntegerField, Min
 from datetime import date, timedelta
 from statistics import median
-from .models import SjoelenPlayer, SjoelenGame, SjoelenScore
-from .forms import SjoelenPlayerForm, SjoelenGameForm, SjoelenScoreFormSet
+from accounts import player_pages
+from accounts.models import Player
+from .models import SjoelenGame, SjoelenScore
+from .forms import SjoelenGameForm, SjoelenScoreFormSet
+from .services.players import sjoelen_players
 
 
 def index(request):
@@ -52,7 +55,7 @@ def new_game(request):
         formset = SjoelenScoreFormSet(instance=SjoelenGame())
     
     # Get all players for the form
-    players = SjoelenPlayer.objects.all().order_by('name').values('id', 'name')
+    players = Player.objects.all().order_by('name').values('id', 'name')
     import json
     players_json = json.dumps(list(players))
     
@@ -71,51 +74,25 @@ def game_list(request):
 
 
 def player_list(request):
-    """List all players"""
-    players = SjoelenPlayer.objects.all().order_by('name')
-    return render(request, 'sjoelen/player_list.html', {'players': players})
+    """Everyone on the shared player list (shared-004b)."""
+    return player_pages.list_page(request, 'sjoelen/player_list.html')
 
 
 @login_required
 def new_player(request):
-    """Create a new player"""
-    if request.method == 'POST':
-        form = SjoelenPlayerForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('sjoelen:player_list'))
-    else:
-        form = SjoelenPlayerForm()
-    
-    return render(request, 'sjoelen/new_player.html', {'form': form})
+    return player_pages.new_page(request, 'sjoelen/new_player.html', reverse('sjoelen:player_list'))
 
 
 @login_required
 def edit_player(request, pk):
-    """Edit an existing player"""
-    player = get_object_or_404(SjoelenPlayer, pk=pk)
-    
-    if request.method == 'POST':
-        form = SjoelenPlayerForm(request.POST, instance=player)
-        if form.is_valid():
-            form.save()
-            return redirect(reverse('sjoelen:player_list'))
-    else:
-        form = SjoelenPlayerForm(instance=player)
-    
-    return render(request, 'sjoelen/edit_player.html', {'form': form, 'player': player})
+    """Renames the person in every game."""
+    return player_pages.edit_page(request, pk, 'sjoelen/edit_player.html', reverse('sjoelen:player_list'))
 
 
 @login_required
 def delete_player(request, pk):
-    """Delete a player"""
-    player = get_object_or_404(SjoelenPlayer, pk=pk)
-    
-    if request.method == 'POST':
-        player.delete()
-        return redirect(reverse('sjoelen:player_list'))
-    
-    return render(request, 'sjoelen/delete_player.html', {'player': player})
+    """Never refused because of games; see accounts.services.player_games.remove_player."""
+    return player_pages.delete_page(request, pk, 'sjoelen/delete_player.html', reverse('sjoelen:player_list'))
 
 
 def statistics(request):
@@ -151,13 +128,13 @@ def statistics(request):
     
     # Player stats with standard deviation
     final_score_expr = ExpressionWrapper(
-        F('scores__round_1') + F('scores__round_2') + F('scores__round_3'),
+        F('sjoelen_scores__round_1') + F('sjoelen_scores__round_2') + F('sjoelen_scores__round_3'),
         output_field=IntegerField()
     )
     
-    players = SjoelenPlayer.objects.annotate(
+    players = Player.objects.annotate(
         avg_score=Avg(final_score_expr),
-        games_played=Count('scores__game', distinct=True),
+        games_played=Count('sjoelen_scores__game', distinct=True),
     ).filter(games_played__gt=0).order_by('-avg_score')
     
     # Count unique players
@@ -167,7 +144,7 @@ def statistics(request):
     player_stats = []
     player_box_data = {}
     for player in players:
-        player_scores = player.scores.all()
+        player_scores = player.sjoelen_scores.all()
         scores_list = [s.final_score for s in player_scores]
         
         if scores_list and len(scores_list) > 1:
@@ -320,25 +297,25 @@ def leaderboard(request):
     
     # Calculate final_score as sum of rounds using database expression
     final_score_expr = ExpressionWrapper(
-        F('scores__round_1') + F('scores__round_2') + F('scores__round_3'),
+        F('sjoelen_scores__round_1') + F('sjoelen_scores__round_2') + F('sjoelen_scores__round_3'),
         output_field=IntegerField()
     )
     
     # Annotate players with stats
-    players = SjoelenPlayer.objects.annotate(
+    players = Player.objects.annotate(
         avg_score=Avg(final_score_expr),
         best_score=Max(final_score_expr),
-        games_played=Count('scores__game', distinct=True),
+        games_played=Count('sjoelen_scores__game', distinct=True),
     )
     
     # Filter out players with fewer than 5 games unless show_all is True
-    if not show_all:
-        players = players.filter(games_played__gte=5)
+    # (everyone shares one player list, so "all" means everyone with a Sjoelen score)
+    players = players.filter(games_played__gte=1 if show_all else 5)
     
     # Calculate median for each player and add to the queryset
     player_list = []
     for player in players:
-        scores = [s.final_score for s in player.scores.all()]
+        scores = [s.final_score for s in player.sjoelen_scores.all()]
         if scores:
             player.median_score = median(scores)
         else:
@@ -390,7 +367,7 @@ def leaderboard(request):
 def player_stats(request):
     """Landing + detail page for player statistics"""
     players = (
-        SjoelenPlayer.objects.annotate(games_played=Count("scores__game", distinct=True)).order_by("name")
+        sjoelen_players().annotate(games_played=Count("sjoelen_scores__game", distinct=True)).order_by("name")
     )
 
     selected_player = None
@@ -402,7 +379,7 @@ def player_stats(request):
 
     player_id = request.GET.get("player")
     if player_id:
-        selected_player = get_object_or_404(SjoelenPlayer, pk=player_id)
+        selected_player = get_object_or_404(Player, pk=player_id)
 
         scores_qs = (
             SjoelenScore.objects.filter(player=selected_player)

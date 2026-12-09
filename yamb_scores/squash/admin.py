@@ -1,6 +1,8 @@
 from django.contrib import admin
 
-from .models import SquashMatch, SquashPlayer, SquashSession, SquashSet
+from .models import SquashMatch, SquashSession, SquashSet
+
+# The old per-game player list is hidden since shared-004b part 2: players live in Accounts → Players.
 
 
 class SquashSetInline(admin.TabularInline):
@@ -30,12 +32,6 @@ class SquashMatchAdmin(admin.ModelAdmin):
 class SquashSessionAdmin(admin.ModelAdmin):
 	list_display = ("date_played", "created_at", "updated_at")
 	date_hierarchy = "date_played"
-
-
-@admin.register(SquashPlayer)
-class SquashPlayerAdmin(admin.ModelAdmin):
-	list_display = ("name",)
-	search_fields = ("name",)
 
 
 @admin.register(SquashSet)

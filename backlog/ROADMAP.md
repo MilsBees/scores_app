@@ -27,6 +27,7 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Later
 
+- [`shared-010`](to-do/shared-010-safe-player-names-in-statistics-charts.md): Safe player names in the statistics charts (security; found 2026-12-08, owner to place it)
 - [`shared-009`](to-do/shared-009-demo-data-for-local-testing.md): Demo data to fill a fresh local database for testing (after shared-004b)
 - [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; **remind the owner** about shared-008 before starting)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)

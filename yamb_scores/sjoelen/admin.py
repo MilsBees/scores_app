@@ -1,12 +1,7 @@
 from django.contrib import admin
-from .models import SjoelenPlayer, SjoelenGame, SjoelenScore
+from .models import SjoelenGame, SjoelenScore
 
-
-@admin.register(SjoelenPlayer)
-class SjoelenPlayerAdmin(admin.ModelAdmin):
-    list_display = ('name',)
-    search_fields = ('name',)
-    ordering = ('name',)
+# The old per-game player list is hidden since shared-004b part 2: players live in Accounts → Players.
 
 
 @admin.register(SjoelenGame)

@@ -23,8 +23,8 @@ class SquashSession(models.Model):
 
 class SquashPlayer(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    # shared-004b: the shared player this record belongs to. Linked automatically on save
-    # and by `manage.py merge_players`. Removed again once the games use accounts.Player.
+    # shared-004b: the shared player this record belongs to. Since part 2 the games point at
+    # accounts.Player directly; this old table is kept frozen (only for rolling back) until part 4.
     person = models.ForeignKey(
         'accounts.Player', null=True, blank=True, on_delete=models.PROTECT, related_name='squash_records'
     )
@@ -54,8 +54,8 @@ class SquashMatch(models.Model):
         null=True,
         blank=True,
     )
-    player_1 = models.ForeignKey(SquashPlayer, related_name='squash_matches_as_p1', on_delete=models.CASCADE)
-    player_2 = models.ForeignKey(SquashPlayer, related_name='squash_matches_as_p2', on_delete=models.CASCADE)
+    player_1 = models.ForeignKey('accounts.Player', related_name='squash_matches_as_p1', on_delete=models.PROTECT)
+    player_2 = models.ForeignKey('accounts.Player', related_name='squash_matches_as_p2', on_delete=models.PROTECT)
     date_played = models.DateField()
     set_type = models.CharField(
         max_length=2,

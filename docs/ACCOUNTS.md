@@ -64,7 +64,22 @@ python manage.py merge_players --apply
 
 It never changes games or scores, and you can safely run it again later. New players added after the deploy are linked automatically.
 
-**Spotted a wrong merge afterwards?** For example, you find out that `Milan B.` in Yamb is really `Milan`. Renaming it won't move it, because it's already linked. Instead: admin → **Yamb → Players** (or Squash / Sjoelen) → click `Milan B.` → under **Person** choose `Milan` → **Save**. Then, if the shared player `Milan B.` now shows "Plays: -" in **Accounts → Players**, delete it there.
+**Spotted a wrong merge afterwards?** Since shared-004b PR 2 the games point at the shared player directly, and the old per-game lists are hidden. If a game shows the wrong person (for example `Milan` where it should be `Milan B.`), fix that game in admin: **Yamb → Scores** or **Yamb scoresheets**, **Squash → Squash matches**, or **Sjoelen → Sjoelen scores** → open it → choose the right player → **Save**.
+
+### Players in the app (since shared-004b PR 2)
+
+Every game's **Players** page works on the one shared list:
+
+- It shows everyone, the same list in every game, just like the player dropdowns. Stats, leaderboards and head-to-head only show people who played that game.
+- **Add** refuses a name that already exists in any game (capitals and spaces don't matter).
+- **Edit** changes the name in every game at once. The page says so.
+- **Delete** is never refused because the person still has games. It first shows a warning with all their games and asks "Are you sure?". Then:
+  - for games where they were the only player, you choose: keep them or remove them;
+  - games played with others always stay, with the name on them;
+  - the name only disappears completely once it has no games left;
+  - a player with a login account always keeps their name, and the account is left alone. Anyone logged in can press Delete, so only you (in admin) or, later, the person themselves (shared-005) can delete an account. Once the account is deleted, the player stays without an account (like Javier).
+
+Delete players there, not in admin: admin refuses to delete a player who still has games, so nothing can be wiped by accident.
 
 ### Link a person to their login
 

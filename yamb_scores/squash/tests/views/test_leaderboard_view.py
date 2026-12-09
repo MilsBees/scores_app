@@ -1,14 +1,15 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from squash.models import SquashMatch, SquashPlayer, SquashSet
+from accounts.models import Player
+from squash.models import SquashMatch, SquashSet
 
 
 class LeaderboardViewSortingTests(TestCase):
     def setUp(self):
-        self.player_a = SquashPlayer.objects.create(name="Anna")
-        self.player_b = SquashPlayer.objects.create(name="Bram")
-        self.player_c = SquashPlayer.objects.create(name="Cleo")
+        self.player_a = Player.objects.create(name="Anna")
+        self.player_b = Player.objects.create(name="Bram")
+        self.player_c = Player.objects.create(name="Cleo")
 
         match_1 = SquashMatch.objects.create(
             player_1=self.player_a,

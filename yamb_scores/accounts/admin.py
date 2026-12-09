@@ -3,7 +3,10 @@ from django.contrib.admin.utils import unquote
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 
-from django.db.models import Count
+from django.db.models import Exists, OuterRef
+from sjoelen.models import SjoelenScore
+from squash.models import SquashMatch
+from yamb.models import Score, YambScoresheet
 
 from .models import AccountStatus, Player
 from .passwords import require_password_change
@@ -50,9 +53,11 @@ class PlayerAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            yamb=Count('yamb_records', distinct=True),
-            squash=Count('squash_records', distinct=True),
-            sjoelen=Count('sjoelen_records', distinct=True),
+            yamb=Exists(Score.objects.filter(player=OuterRef('pk')))
+            | Exists(YambScoresheet.objects.filter(player=OuterRef('pk'))),
+            squash=Exists(SquashMatch.objects.filter(player_1=OuterRef('pk')))
+            | Exists(SquashMatch.objects.filter(player_2=OuterRef('pk'))),
+            sjoelen=Exists(SjoelenScore.objects.filter(player=OuterRef('pk'))),
         )
 
     @admin.display(description='Plays')

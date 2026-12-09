@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Player, Game, Score, YambGame, YambScoresheet
+from .models import Game, Score, YambGame, YambScoresheet
+
+# The old per-game player list is hidden since shared-004b part 2: players live in Accounts → Players.
 
 class ScoreInline(admin.TabularInline):
     model = Score
@@ -13,10 +15,6 @@ class YambScoreSheetInline(admin.TabularInline):
 class GameAdmin(admin.ModelAdmin):
     list_display = ('id', 'played_at')
     inlines = [ScoreInline]
-
-@admin.register(Player)
-class PlayerAdmin(admin.ModelAdmin):
-    list_display = ('name',)
 
 @admin.register(Score)
 class ScoreAdmin(admin.ModelAdmin):
