@@ -28,6 +28,8 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
   - Solo games (they were the only player): the person deleting chooses to remove or keep them.
   - Games played with others always stay, with the name still on them.
   - The name only disappears completely once it has no games left.
+  - The messages say plainly that the login account is no longer attached to the name, and that nothing changed when nothing could be removed (owner's review, 2026-12-09).
+- [x] Every game's Players page lists everyone, the same as the player dropdowns; stats only show who played that game (owner's review, 2026-12-09). *(PR 2)*
 - [ ] Players are picked with a type-to-search box over everyone, with "add as new player" for unknown names. *(PR 3)*
 - [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*
 - [ ] Every migration is reversible; each deploy has a backup-restore path and the merge has a dry run on the server (owner's choice: no copy of the production database).

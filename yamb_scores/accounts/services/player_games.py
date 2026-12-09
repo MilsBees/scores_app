@@ -97,18 +97,3 @@ def remove_player(person, remove_solo_games):
         return False
     return True
 
-
-def played_any_game():
-    """Filter for players with at least one game in any app (use with Player.objects.filter)."""
-    def has(label, *fields):
-        rows = _model(label).objects
-        return [Q(Exists(rows.filter(**{f: OuterRef('pk')}))) for f in fields]
-
-    checks = (
-        has('yamb.Score', 'player') + has('yamb.YambScoresheet', 'player')
-        + has('squash.SquashMatch', 'player_1', 'player_2') + has('sjoelen.SjoelenScore', 'player')
-    )
-    combined = Q()
-    for check in checks:
-        combined |= check
-    return combined

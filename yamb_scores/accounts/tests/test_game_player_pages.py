@@ -1,4 +1,5 @@
 """Each game's Players pages work on the one shared player list (shared-004b part 2)."""
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -28,14 +29,12 @@ class PlayerListTests(TestCase):
         response = self.client.get(reverse(f'{namespace}:player_list'))
         return [p.name for p in response.context['players']]
 
-    def test_each_game_lists_its_own_players_plus_brand_new_ones(self):
-        self.assertEqual(self.names_on('scores'), ['Anna', 'Dirk'])
-        self.assertEqual(self.names_on('squash'), ['Bram', 'Cleo', 'Dirk'])
-        self.assertEqual(self.names_on('sjoelen'), ['Dirk', 'Eva'])
-
-    def test_yamb_scoresheet_players_count_as_yamb_players(self):
-        make_scoresheet_game([self.eva])
-        self.assertIn('Eva', self.names_on('scores'))
+    def test_every_game_lists_everyone(self):
+        # Owner's choice (2026-12-09): one list of people, the same on every Players page,
+        # just like the player dropdowns. Stats still only show who played that game.
+        everyone = ['Anna', 'Bram', 'Cleo', 'Dirk', 'Eva']
+        for namespace in APPS:
+            self.assertEqual(self.names_on(namespace), everyone)
 
 
 class AddPlayerTests(TestCase):
@@ -131,8 +130,51 @@ class DeletePlayerTests(TestCase):
                                     {'solo_games': 'remove'}, follow=True)
 
         self.assertRedirects(response, reverse('sjoelen:player_list'))
-        self.assertContains(response, 'stays on')
         self.assertEqual(SquashMatch.objects.get().player_1.name, 'Guus')
+
+    def link_login(self):
+        self.guus.user = get_user_model().objects.create(username='guus')
+        self.guus.save()
+
+    def test_warning_says_the_login_will_no_longer_be_attached(self):
+        self.link_login()
+        make_match(self.guus, self.milan, [(11, 5)])
+        response = self.client.get(reverse('squash:delete_player', args=[self.guus.pk]))
+        self.assertContains(response, 'login account will no longer be attached to the name Guus')
+        self.assertContains(response, 'as a player without an account')
+
+    def test_with_login_and_games_the_login_is_detached_and_the_name_stays(self):
+        self.link_login()
+        make_match(self.guus, self.milan, [(11, 5)])
+
+        response = self.client.post(reverse('squash:delete_player', args=[self.guus.pk]), follow=True)
+
+        self.assertContains(response, 'login account is no longer attached to the name Guus')
+        self.assertContains(response, 'Guus is now a player without an account')
+        self.assertNotContains(response, 'Nothing has changed')
+        self.guus.refresh_from_db()
+        self.assertIsNone(self.guus.user)
+        self.assertTrue(get_user_model().objects.filter(username='guus').exists())  # account itself stays
+
+    def test_without_login_and_with_games_nothing_changes_and_it_says_so(self):
+        make_match(self.guus, self.milan, [(11, 5)])
+
+        response = self.client.post(reverse('squash:delete_player', args=[self.guus.pk]), follow=True)
+
+        self.assertContains(response, "Guus can&#x27;t be removed")
+        self.assertContains(response, 'Nothing has changed')
+        self.assertTrue(Player.objects.filter(pk=self.guus.pk).exists())
+
+    def test_removed_solo_games_are_mentioned_when_the_name_stays(self):
+        make_yamb_game({self.guus: 300})
+        make_match(self.guus, self.milan, [(11, 5)])
+
+        response = self.client.post(reverse('scores:delete_player', args=[self.guus.pk]),
+                                    {'solo_games': 'remove'}, follow=True)
+
+        self.assertContains(response, 'The games where Guus was the only player were removed')
+        self.assertNotContains(response, 'Nothing has changed')
+        self.assertEqual(Game.objects.count(), 0)
 
     def test_keep_solo_games_is_the_default(self):
         make_yamb_game({self.guus: 300})

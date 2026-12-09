@@ -1,7 +1,7 @@
 {# The delete warning for every game's Players page (shared-004b part 2). Needs: player, games, cancel_url. #}
 <div class="card" style="background: #fee; border: 2px solid #c33; margin-bottom: 1.5rem;">
   <strong style="color: #c33;">Are you sure you want to delete {{ player.name }}?</strong>
-  {% if player.user %}<p>{{ player.name }} will no longer be linked to a login.</p>{% endif %}
+  {% if player.user %}<p>The login account will no longer be attached to the name {{ player.name }}. The account itself is not deleted.</p>{% endif %}
   {% if games.with_others %}
     <p>{{ games.with_others|length }} game(s) were played with others. They always stay, with {{ player.name }}'s name on them:</p>
     <ul>{% for g in games.with_others|slice:":10" %}<li>{{ g.game }}: {{ g.description }}</li>{% endfor %}
@@ -29,7 +29,7 @@
     </label>
   {% endif %}
   {% if games.with_others or games.solo %}
-    <p style="color: #666; font-size: 0.9rem;">If {{ player.name }} still has games afterwards, the name stays on them.</p>
+    <p style="color: #666; font-size: 0.9rem;">If {{ player.name }} still has games afterwards, {{ player.name }} stays in the player list{% if player.user %} as a player without an account{% endif %}, with the name on those games.</p>
   {% endif %}
   <div style="display: flex; gap: 1rem;">
     <button type="submit" class="btn-danger">Yes, delete</button>

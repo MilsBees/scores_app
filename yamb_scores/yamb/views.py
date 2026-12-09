@@ -10,7 +10,7 @@ from accounts import player_pages
 from accounts.models import Player
 from .models import Game, Score, YambGame, YambScoresheet
 from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
-from .services.players import listed_players, yamb_players
+from .services.players import yamb_players
 
 def index(request):
     return render(request, 'scores/index.html')
@@ -288,8 +288,8 @@ def player_stats(request):
 
 
 def player_list(request):
-    """The people who played Yamb, plus brand-new players (shared list, shared-004b)."""
-    return player_pages.list_page(request, 'scores/player_list.html', listed_players())
+    """Everyone on the shared player list (shared-004b)."""
+    return player_pages.list_page(request, 'scores/player_list.html')
 
 
 @login_required

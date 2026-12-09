@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, date
 from accounts import player_pages
 from accounts.models import Player
 from ..models import SquashMatch, SquashSet, SquashSession
-from ..services.players import listed_players, squash_players
+from ..services.players import squash_players
 from ..services.stats import get_leaderboard_stats
 from ..forms import (
     SquashMatchForm,
@@ -410,8 +410,8 @@ def h2h(request):
 
 
 def player_list(request):
-    """The people who played Squash, plus brand-new players (shared list, shared-004b)."""
-    return player_pages.list_page(request, 'squash/player_list.html', listed_players())
+    """Everyone on the shared player list (shared-004b)."""
+    return player_pages.list_page(request, 'squash/player_list.html')
 
 
 @login_required

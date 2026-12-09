@@ -2,7 +2,6 @@
 from django.db.models import Exists, OuterRef, Q
 
 from accounts.models import Player
-from accounts.services.player_games import played_any_game
 from yamb.models import Score, YambScoresheet
 
 
@@ -16,7 +15,3 @@ def yamb_players():
     """People who played Yamb."""
     return Player.objects.filter(played_yamb())
 
-
-def listed_players():
-    """The Yamb Players page: people who played Yamb, plus brand-new players with no games yet."""
-    return Player.objects.filter(played_yamb() | ~played_any_game())

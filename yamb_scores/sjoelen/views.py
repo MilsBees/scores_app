@@ -9,7 +9,7 @@ from accounts import player_pages
 from accounts.models import Player
 from .models import SjoelenGame, SjoelenScore
 from .forms import SjoelenGameForm, SjoelenScoreFormSet
-from .services.players import listed_players, sjoelen_players
+from .services.players import sjoelen_players
 
 
 def index(request):
@@ -74,8 +74,8 @@ def game_list(request):
 
 
 def player_list(request):
-    """The people who played Sjoelen, plus brand-new players (shared list, shared-004b)."""
-    return player_pages.list_page(request, 'sjoelen/player_list.html', listed_players())
+    """Everyone on the shared player list (shared-004b)."""
+    return player_pages.list_page(request, 'sjoelen/player_list.html')
 
 
 @login_required
