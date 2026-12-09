@@ -9,7 +9,7 @@ from accounts import player_pages
 from accounts.models import Player
 from ..models import SquashMatch, SquashSet, SquashSession
 from ..services.players import recent_squash_players, squash_players
-from accounts.player_picker import player_choices
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 from ..services.stats import get_leaderboard_stats
 from ..forms import (
     SquashMatchForm,
@@ -22,6 +22,7 @@ def index(request):
     return render(request, 'squash/index.html')
 
 @login_required
+@keep_new_players_only_if_saved
 def new_match(request):
     players = player_choices(request.user, recent_squash_players())
     if request.method == 'POST':
@@ -62,6 +63,7 @@ def new_match(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_session(request):
     picker = {"players": player_choices(request.user, recent_squash_players())}
     if request.method == "POST":

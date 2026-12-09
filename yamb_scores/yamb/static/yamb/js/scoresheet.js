@@ -253,9 +253,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Get player name for the confirmation message
     const playerSelect = wrapper.querySelector('[name*="-player"]');
-    const playerName = playerSelect && playerSelect.value ? 
-      playerSelect.options[playerSelect.selectedIndex]?.text : 
-      'this player';
+    const newName = wrapper.querySelector('[name$="-player_new"]');
+    const playerName = !playerSelect || !playerSelect.value ? 'this player'
+      : playerSelect.value === 'new' ? (newName && newName.value.trim()) || 'this player'
+      : playerSelect.options[playerSelect.selectedIndex]?.text;
     
     // If there's data, ask for confirmation
     if (hasData) {

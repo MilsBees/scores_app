@@ -38,8 +38,12 @@
     group.remove();
   }
 
+  function serverBox(select) {
+    return select.parentNode.querySelector('.new-player-name[data-for="' + select.name + '"]');
+  }
+
   function newNameBox(select) {
-    var box = select.parentNode.querySelector('.new-player-name[data-for="' + select.name + '"]');
+    var box = serverBox(select);
     if (box) return box;
     // A row added by the page's own script: add the box it needs.
     box = document.createElement('span');
@@ -50,7 +54,8 @@
     var input = document.createElement('input');
     input.type = 'text';
     input.name = select.name + '_new';
-    input.maxLength = 100;
+    var model = document.querySelector('.new-player-name input');  // same limit as the server's boxes
+    input.maxLength = model ? model.maxLength : 100;
     input.autocomplete = 'off';
     label.appendChild(input);
     box.appendChild(label);
@@ -62,6 +67,8 @@
     var isNew = select.value === NEW;
     var box = newNameBox(select);
     box.hidden = !isNew;
+    // A hidden box is not sent, so a name typed and then abandoned never becomes a player.
+    box.querySelectorAll('input').forEach(function (input) { input.disabled = !isNew; });
     if (isNew) {
       unfold(select);
       select.value = NEW;
@@ -73,6 +80,9 @@
   function init(select) {
     if (select.dataset.pickerReady) return;
     select.dataset.pickerReady = '1';
+    // Rows added by a page's "+ Add" button copy the first row's options, including its choice:
+    // they start empty instead.
+    if (!serverBox(select)) select.value = '';
     rememberAllOptions(select);
     if (!otherGroup(select)) unfold(select);  // a copied, already folded list
     fold(select);

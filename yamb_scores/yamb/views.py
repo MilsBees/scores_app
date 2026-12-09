@@ -11,7 +11,7 @@ from accounts.models import Player
 from .models import Game, Score, YambGame, YambScoresheet
 from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
 from .services.players import recent_yamb_players, yamb_players
-from accounts.player_picker import player_choices
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 def index(request):
     return render(request, 'scores/index.html')
@@ -24,6 +24,7 @@ def game_list(request):
     return render(request, 'scores/game_list.html', {'games': games})
 
 @login_required
+@keep_new_players_only_if_saved
 def new_game(request):
     # Check if we're coming from yamb_form with pre-populated data
     yamb_game_id = request.GET.get('yamb_game_id')
@@ -155,6 +156,7 @@ def yamb_list(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_yamb(request):
     """Create a new Yamb game with scoresheets for multiple players"""
     picker = {'players': player_choices(request.user, recent_yamb_players())}
@@ -198,6 +200,7 @@ def yamb_detail(request, pk):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
     """Edit a single scoresheet in a Yamb game"""
     yamb_game = get_object_or_404(YambGame, pk=game_pk)

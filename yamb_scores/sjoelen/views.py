@@ -10,7 +10,7 @@ from accounts.models import Player
 from .models import SjoelenGame, SjoelenScore
 from .forms import SjoelenGameForm, SjoelenScoreFormSet
 from .services.players import recent_sjoelen_players, sjoelen_players
-from accounts.player_picker import player_choices
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 
 def index(request):
@@ -18,6 +18,7 @@ def index(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_game(request):
     """Create a new Sjoelen game with scores for multiple players"""
     picker = {'players': player_choices(request.user, recent_sjoelen_players())}
@@ -55,16 +56,10 @@ def new_game(request):
     else:
         form = SjoelenGameForm()
         formset = SjoelenScoreFormSet(instance=SjoelenGame(), form_kwargs=picker)
-    
-    # Get all players for the form
-    players = Player.objects.all().order_by('name').values('id', 'name')
-    import json
-    players_json = json.dumps(list(players))
-    
+
     context = {
         'form': form,
         'formset': formset,
-        'players_json': players_json,
     }
     return render(request, 'sjoelen/new_game.html', context)
 

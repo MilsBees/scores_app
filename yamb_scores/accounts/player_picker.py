@@ -11,8 +11,10 @@ in through `players=`; this module only knows about the shared player.
 """
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import wraps
 
 from django import forms
+from django.db import transaction
 from django.utils import timezone
 from django.utils.html import format_html
 
@@ -74,6 +76,8 @@ class PlayerPickerSelect(forms.Select):
     def value_from_datadict(self, data, files, name):
         choice = data.get(name)
         new_name = data.get(f'{name}_new', '')
+        if _row_is_removed(data, files, name):
+            return '' if choice == NEW_PLAYER else choice  # a removed row adds nobody
         if choice == NEW_PLAYER or (not choice and normalise(new_name)):
             return (NEW_PLAYER, new_name)
         return choice
@@ -94,6 +98,12 @@ class PlayerPickerSelect(forms.Select):
         )
 
 
+def _row_is_removed(data, files, name):
+    """In a formset, the row's Remove/Delete box (`<prefix>-DELETE`) is ticked."""
+    prefix, _, _ = name.rpartition('-')
+    return bool(prefix) and forms.CheckboxInput().value_from_datadict(data, files, f'{prefix}-DELETE')
+
+
 class PlayerPickerField(forms.ModelChoiceField):
     """Pick a shared player, or type a new name (created when the form is cleaned)."""
 
@@ -111,6 +121,22 @@ class PlayerPickerField(forms.ModelChoiceField):
                 raise forms.ValidationError(f"A name can be at most {MAX_NAME_LENGTH} characters.")
             return find_or_add_player(value[1])
         return super().to_python(value)
+
+
+def keep_new_players_only_if_saved(view):
+    """For views with player dropdowns: a new name becomes a player while the form is checked.
+
+    If the view then does not save (it shows the form again instead of redirecting), that new
+    player is undone, so a refused game never leaves a stray name in the Players lists.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        with transaction.atomic():
+            response = view(request, *args, **kwargs)
+            if not 300 <= response.status_code < 400:
+                transaction.set_rollback(True)
+        return response
+    return wrapper
 
 
 class PlayerPickerMixin:
