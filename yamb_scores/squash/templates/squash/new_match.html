@@ -7,6 +7,7 @@
     {% if form.errors or formset.non_form_errors %}
       <div class="error-message">
         <strong>Please fix the following errors:</strong>
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
         {% for field in form %}
           {% for error in field.errors %}
             <div>{{ field.label }}: {{ error }}</div>
@@ -26,6 +27,7 @@
     {% endif %}
     <div class="card">
       <h3>Players</h3>
+      {% include "includes/show_all_players.html" %}
       <div style="margin-bottom: 1rem;">
         {{ form.player_1.label_tag }}: {{ form.player_1 }}
         {% if form.player_1.errors %}

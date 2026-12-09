@@ -27,6 +27,7 @@
     <h3>Player Scores</h3>
     <div class="card">
       {{ formset.management_form }}
+      {% include "includes/show_all_players.html" %}
       <table id="scores-table" style="font-size: 0.9rem; width: 100%;">
         <thead>
           <tr><th style="text-align: left; padding: 0.5rem;">Player</th><th style="padding: 0.5rem;">R1</th><th style="padding: 0.5rem;">R2</th><th style="padding: 0.5rem;">R3</th><th style="padding: 0.5rem;">Total</th><th style="padding: 0.5rem;">Remove</th></tr>
@@ -93,7 +94,7 @@
       const playerOptions = firstPlayerSelect ? firstPlayerSelect.innerHTML : '<option value="">-- Select a player --</option>';
       
       const emptyForm = `
-        <td style="padding: 0.5rem;"><select name="scores-${formCount}-player" style="width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;">${playerOptions}</select></td>
+        <td style="padding: 0.5rem;"><select name="scores-${formCount}-player" data-player-picker style="width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;">${playerOptions}</select></td>
         <td style="padding: 0.5rem;"><input type="text" name="scores-${formCount}-round_1" class="score-input" inputmode="numeric" style="width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;" placeholder="0"></td>
         <td style="padding: 0.5rem;"><input type="text" name="scores-${formCount}-round_2" class="score-input" inputmode="numeric" style="width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;" placeholder="0"></td>
         <td style="padding: 0.5rem;"><input type="text" name="scores-${formCount}-round_3" class="score-input" inputmode="numeric" style="width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;" placeholder="0"></td>

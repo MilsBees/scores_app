@@ -30,7 +30,12 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
   - The name only disappears completely once it has no games left.
   - The messages say plainly why a name stays, and that nothing changed when nothing could be removed (owner's review, 2026-12-09).
 - [x] Every game's Players page lists everyone, the same as the player dropdowns; stats only show who played that game (owner's review, 2026-12-09). *(PR 2)*
-- [ ] Players are picked with a type-to-search box over everyone, with "add as new player" for unknown names. *(PR 3)*
+- [ ] Picking players in a new game is quick (owner's choice, 2026-12-09, replaces the type-to-search idea). *(PR 3)*
+  - The dropdown shows the logged-in person first (if their login is linked), then people who played *that* game in the last 6 months. Nothing is filled in automatically.
+  - "Show all players" and the last dropdown option ("Can't find someone? Show more players or add a new one…") reveal everyone else.
+  - That last option also shows a "New player name" box, so a new player can be added without going to the Players page. An existing name (capitals don't matter) is reused, never duplicated.
+  - Without JavaScript, or if nobody played that game recently, the dropdown simply shows everyone.
+  - Used in Yamb new game and scoresheet, Squash new match and session, and Sjoelen new game.
 - [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*
 - [ ] Every migration is reversible; each deploy has a backup-restore path and the merge has a dry run on the server (owner's choice: no copy of the production database).
 
@@ -40,7 +45,7 @@ Four PRs, each deployed on its own:
 
 1. `shared-004b-1-shared-player-list`: shared model, `person` link on the old player models (set automatically on save), `merge_players` command, admin. Nothing changes for users.
 2. `shared-004b-2-games-use-shared-players`: the games point at `accounts.Player` (`PROTECT` instead of `CASCADE`); per-game player pages work on the shared list; old tables kept frozen for rollback.
-3. `shared-004b-3-player-search-box`: a type-to-search player box with "add new player".
+3. `shared-004b-3-player-dropdown`: a shorter player dropdown (this game's recent players first) with "show more" and "add new player" (revised 2026-12-09).
 4. `shared-004b-4-remove-old-player-tables`: after PR 2 has run fine in production.
 
 ### Notes

@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -95,6 +95,10 @@
     .btn-danger:hover {
       background: #c82333;
     }
+    /* The "New player name" box under a player dropdown (shared-004b part 3) */
+    .new-player-name { display: block; margin-top: 0.35rem; font-size: 0.9rem; }
+    .new-player-name[hidden] { display: none; }
+    .new-player-name input { max-width: 12rem; }
     .btn-secondary {
       padding: 0.5rem 1rem;
       background: #6c757d;
@@ -176,5 +180,6 @@
     <a href="/admin/">Admin</a>
     {% block footer %}{% endblock %}
   </footer>
+  <script src="{% static 'accounts/js/player_picker.js' %}" defer></script>
 </body>
 </html>

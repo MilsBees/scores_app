@@ -90,60 +90,14 @@ document.addEventListener('DOMContentLoaded', function() {
     enforceColumnOrder(wrapper);
   }
   
-  // Populate the initial form's player select with all options from data attribute
-  const playersData = container?.getAttribute('data-player-options');
-  if (playersData) {
-    try {
-      const players = JSON.parse(playersData);
-      const firstPlayerSelect = document.querySelector('#id_yamb_scoresheets-0-player');
-      if (firstPlayerSelect) {
-        // Get current value to preserve selection
-        const currentValue = firstPlayerSelect.value;
-        // Clear and rebuild options
-        firstPlayerSelect.innerHTML = '<option value="">-- Select a player --</option>' +
-          players.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-        // Restore selection if it exists
-        if (currentValue) {
-          firstPlayerSelect.value = currentValue;
-        }
-      }
-    } catch (e) {
-      console.error('Failed to populate initial player select:', e);
-    }
-  }
-  
-  // Get player select options HTML from data attribute or first form
+  // The player dropdown (shared-004b part 3): copy the options of the first dropdown.
+  // accounts/js/player_picker.js then sorts out "Other players" and the "New player name" box.
   function getPlayerSelectHTML(formCount) {
-    let playerOptionsHTML = '';
-    
-    // First try to get players from data attribute
-    const containerElement = document.getElementById('scoresheet-container');
-    const playersData = containerElement?.getAttribute('data-player-options');
-    
-    if (playersData) {
-      try {
-        const players = JSON.parse(playersData);
-        playerOptionsHTML = players
-          .map(player => `<option value="${player.id}">${player.name}</option>`)
-          .join('');
-      } catch (e) {
-        console.error('Failed to parse player data:', e);
-      }
-    } else {
-      // Fallback: try to get from existing select on page
-      const firstPlayerSelect = document.querySelector('#id_yamb_scoresheets-0-player');
-      if (firstPlayerSelect) {
-        playerOptionsHTML = Array.from(firstPlayerSelect.options)
-          .filter(option => option.value !== '') // Exclude empty option from fallback
-          .map(option => `<option value="${option.value}">${option.text}</option>`)
-          .join('');
-      }
-    }
-    
-    // Always include empty option first
-    const optionsHTML = `<option value="">-- Select a player --</option>${playerOptionsHTML}`;
-    
-    return `<select name="yamb_scoresheets-${formCount}-player" id="id_yamb_scoresheets-${formCount}-player" class="form-control">${optionsHTML}</select>`;
+    const firstPlayerSelect = document.querySelector('select[data-player-picker]');
+    const optionsHTML = firstPlayerSelect
+      ? firstPlayerSelect.innerHTML.replace(/ selected(="")?/g, '')
+      : '<option value="">-- Select a player --</option>';
+    return `<select name="yamb_scoresheets-${formCount}-player" id="id_yamb_scoresheets-${formCount}-player" class="form-control" data-player-picker>${optionsHTML}</select>`;
   }
   
   // Template for a new scoresheet

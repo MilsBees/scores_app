@@ -1,6 +1,6 @@
 from django import forms
 from django.forms import inlineformset_factory
-from accounts.models import Player
+from accounts.player_picker import PlayerPickerField, PlayerPickerMixin
 
 from .models import SjoelenGame, SjoelenScore
 
@@ -12,13 +12,9 @@ class SjoelenGameForm(forms.ModelForm):
         fields = []
 
 
-class SjoelenScoreForm(forms.ModelForm):
+class SjoelenScoreForm(PlayerPickerMixin, forms.ModelForm):
     """Form for entering scores for a player in a game"""
-    player = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
-        required=False,
-        label="Player",
-    )
+    player = PlayerPickerField(required=False, label="Player")
 
     class Meta:
         model = SjoelenScore

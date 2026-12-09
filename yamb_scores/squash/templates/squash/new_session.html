@@ -9,7 +9,7 @@
   <form method="post" id="session-form">
     {% csrf_token %}
 
-    {% if session_form.errors or set_formset.non_form_errors %}
+    {% if session_form.errors or set_formset.total_error_count %}
       <div class="error-message">
         <strong>Please fix the following errors:</strong>
         {% for field in session_form %}
@@ -21,6 +21,7 @@
           <div>{{ error }}</div>
         {% endfor %}
         {% for set_form in set_formset.forms %}
+          {% for error in set_form.non_field_errors %}<div>Set {{ forloop.parentloop.counter }}: {{ error }}</div>{% endfor %}
           {% for field in set_form %}
             {% for error in field.errors %}
               <div>Set {{ forloop.parentloop.counter }} — {{ field.label }}: {{ error }}</div>
@@ -43,6 +44,7 @@
     <h3>Sets</h3>
     <div class="card">
       {{ set_formset.management_form }}
+      {% include "includes/show_all_players.html" %}
       <table id="sets-table">
         <thead>
           <tr>
@@ -100,8 +102,8 @@
       const playerOptions = getPlayerOptions();
 
       const emptyForm = `
-        <td><select name="sets-${formCount}-player_a" required>${playerOptions}</select></td>
-        <td><select name="sets-${formCount}-player_b" required>${playerOptions}</select></td>
+        <td><select name="sets-${formCount}-player_a" data-player-picker required>${playerOptions}</select></td>
+        <td><select name="sets-${formCount}-player_b" data-player-picker required>${playerOptions}</select></td>
         <td><input type="number" name="sets-${formCount}-player_a_points" min="0" step="1" required></td>
         <td><input type="number" name="sets-${formCount}-player_b_points" min="0" step="1" required></td>
         <td>

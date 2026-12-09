@@ -28,6 +28,7 @@
     <div class="card">
       {{ formset.management_form }}
       
+      {% include "includes/show_all_players.html" %}
       <div id="scoresheet-container" data-player-options='{{ players_json }}'>
       {% for form in formset.forms %}
         <div class="scoresheet-wrapper" style="margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 2px solid #ddd; position: relative;">
