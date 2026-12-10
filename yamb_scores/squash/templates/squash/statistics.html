@@ -133,11 +133,26 @@
     {% endif %}
   </div>
 
+  {# Chart data as inert JSON (shared-010): Django escapes <, > and & inside it. #}
+  {{ player_performance_data|json_script:"player-performance-data" }}
+  {{ matches_by_date|json_script:"matches-by-date-data" }}
+  {% if set_type_filter %}
+  {{ player_box_data|json_script:"player-box-data" }}
+  {% else %}
+  {{ player_box_data_11|json_script:"player-box-data-11" }}
+  {{ player_box_data_21|json_script:"player-box-data-21" }}
+  {% endif %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
   <script>
+    // Chart data arrives through json_script blocks (shared-010), never pasted into the script,
+    // so a player name can't end the script early. The view sends JSON text, which json_script
+    // wraps as a JSON string: decode twice.
+    function readChartData(id) {
+      return JSON.parse(JSON.parse(document.getElementById(id).textContent));
+    }
     // Player Performance Summary - Match/Set/Points Win Percentages
-    const playerPerformanceData = {{ player_performance_data|safe }};
+    const playerPerformanceData = readChartData('player-performance-data');
     const playerNames = Object.keys(playerPerformanceData).sort();
     
     const matchWinPctData = playerNames.map(name => playerPerformanceData[name].match_win_pct);
@@ -217,7 +232,7 @@
     }
 
     // Matches Over Time
-    const matchesByDate = {{ matches_by_date|safe }};
+    const matchesByDate = readChartData('matches-by-date-data');
     const dateLabels = Object.keys(matchesByDate).sort();
     const scatterData = dateLabels
       .map((date, index) => ({
@@ -306,7 +321,7 @@
     // Player Box Plots
     {% if set_type_filter %}
     // Filtered view: single box plot
-    const playerBoxData = {{ player_box_data|safe }};
+    const playerBoxData = readChartData('player-box-data');
     const playerNamesBox = Object.keys(playerBoxData);
     
     if (playerNamesBox.length > 0) {
@@ -334,7 +349,7 @@
     }
     {% else %}
     // Overall view: separate box plots for 11-point and 21-point sets
-    const playerBoxData11 = {{ player_box_data_11|safe }};
+    const playerBoxData11 = readChartData('player-box-data-11');
     const playerNames11 = Object.keys(playerBoxData11);
     
     if (playerNames11.length > 0) {
@@ -361,7 +376,7 @@
       Plotly.newPlot('player-boxplot-11-chart', boxtraces11, boxLayout11, {responsive: true});
     }
 
-    const playerBoxData21 = {{ player_box_data_21|safe }};
+    const playerBoxData21 = readChartData('player-box-data-21');
     const playerNames21 = Object.keys(playerBoxData21);
     
     if (playerNames21.length > 0) {
