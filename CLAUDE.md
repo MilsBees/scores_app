@@ -15,6 +15,7 @@ python manage.py test                 # full suite (what CI runs)
 python manage.py test squash          # one app
 python manage.py check
 python manage.py makemigrations --check --dry-run   # CI fails if a migration is missing
+python manage.py load_demo_data       # fill an EMPTY local DB with made-up games (see docs/LOCAL_DEMO_DATA.md)
 ```
 
 Local config lives in `yamb_scores/.env` (untracked), and is read through `python-decouple`. Set `DEBUG=True` locally.
@@ -27,6 +28,7 @@ Local config lives in `yamb_scores/.env` (untracked), and is read through `pytho
 - `squash/views/` is mid-refactor: everything still lives in `__init__.py` (see `backlog/to-do/shared-001-*`). Target layout per app: `views/<concern>.py` modules re-exported from `views/__init__.py`, plus logic in `services/`.
 - `backlog/`: the work items and roadmap. **Read `backlog/README.md` for how we work.**
 - `docs/DEPLOY.md`: the PythonAnywhere deploy and rollback runbook
+- `docs/LOCAL_DEMO_DATA.md`: starting a fresh local database filled with demo data (for "How to check" lists)
 
 ## Conventions
 

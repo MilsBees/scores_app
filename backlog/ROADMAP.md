@@ -28,7 +28,6 @@ There are no deadlines; this is a hobby project worked on in bursts.
 ## Later
 
 - [`shared-010`](to-do/shared-010-safe-player-names-in-statistics-charts.md): Safe player names in the statistics charts (security; found 2026-12-08, owner to place it)
-- [`shared-009`](to-do/shared-009-demo-data-for-local-testing.md): Demo data to fill a fresh local database for testing (after shared-004b)
 - [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; **remind the owner** about shared-008 before starting)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
@@ -44,6 +43,7 @@ Security is the main goal, so it comes first. The tests come before it so the au
 
 ## Done
 
+- [`shared-009`](done/shared-009-demo-data-for-local-testing.md): Demo data for a fresh local database (`load_demo_data`; see `docs/LOCAL_DEMO_DATA.md`)
 - [`shared-006`](done/shared-006-test-safety-net.md): Test safety net (route, data-rule and admin tests, plus the URL registry)
 - [`squash-003`](done/squash-003-incomplete-set-detection.md): Incomplete-set detection (win by 2, manual tick, existing sets re-checked)
 - [`shared-007`](done/shared-007-production-hardening.md): Production settings hardening (secret key required, HTTPS-only cookies, HSTS)
