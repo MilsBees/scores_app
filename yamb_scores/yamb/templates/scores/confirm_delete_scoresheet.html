@@ -16,7 +16,7 @@
           <p role="alert" style="color: #d32f2f; font-weight: bold;">Choose what happens to the score on the leaderboard.</p>
         {% endif %}
         <p><label><input type="radio" name="recorded_score" value="remove" required>
-          Also remove {{ scoresheet.player.name }}'s score ({{ scoresheet.final_score|default:"—" }}) from the leaderboard</label></p>
+          Also remove {{ scoresheet.player.name }}'s score ({{ recorded_score.score }}) from the leaderboard</label></p>
         <p><label><input type="radio" name="recorded_score" value="keep" required>
           Keep the score on the leaderboard (only the scoresheet is deleted)</label></p>
       </fieldset>

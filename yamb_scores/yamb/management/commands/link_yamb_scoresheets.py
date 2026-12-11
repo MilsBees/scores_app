@@ -46,7 +46,7 @@ class Command(BaseCommand):
         apply = options['apply']
         findings = old.find_unlinked()
         self.report(findings)
-        links, records, deletes = self.check_choices(options)
+        links, records, deletes = self.check_choices(options, findings)
 
         verb = '' if apply else 'Would '
         with transaction.atomic():
@@ -103,7 +103,7 @@ class Command(BaseCommand):
             self.say('Every scoresheet game is linked to its recorded game.')
         self.say()
 
-    def check_choices(self, options):
+    def check_choices(self, options, findings):
         """Look up the owner's choices and refuse unsafe ones before changing anything."""
         links, records, deletes = [], [], []
         for yamb_id, game_id in options['link']:
@@ -116,6 +116,10 @@ class Command(BaseCommand):
             yamb_game = self.unlinked_yamb_game(yamb_id)
             if yamb_game.yamb_scoresheets.filter(final_score__isnull=True).exists():
                 raise CommandError(f'--record {yamb_id}: a sheet in this game is not complete.')
+            kind = next(f.kind for f in findings if f.yamb_game.pk == yamb_id)
+            if kind != old.NOT_RECORDED:
+                raise CommandError(f'--record {yamb_id}: this game looks recorded already; '
+                                   'use --link to link it to its recorded game instead.')
             records.append(yamb_game)
         linked_ids = {game.pk for _, game in links}
         for game_id in options['delete_game']:

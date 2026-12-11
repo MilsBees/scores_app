@@ -140,9 +140,11 @@ class CommandTests(TestCase):
             ['--record', str(incomplete.pk)],                     # not complete
             ['--delete-game', str(linked.recorded_game_id)],      # belongs to a scoresheet
             ['--delete-game', '99999'],
+            ['--record', str(yamb_game.pk)],  # a recorded game matches it (added below)
         ]
+        recorded_game_at({self.anna: FULL}, 1)
         for args in cases:
             with self.subTest(args=args), self.assertRaises(CommandError):
                 run('--apply', *args)
-        self.assertEqual(Game.objects.count(), 2)
+        self.assertEqual(Game.objects.count(), 3)
         self.assertEqual(YambScoresheet.objects.count(), 3)

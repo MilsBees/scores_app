@@ -65,6 +65,7 @@ The scoring bugs, in this order:
 - [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A row added with "+ Add" and then deleted can block saving
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one Squash session on the same day
+- [`yamb-008`](to-do/yamb-008-edit-sheet-to-player-already-in-game.md): Changing a scoresheet to a player already in that game crashes (found 2026-12-11 by the yamb-002 review)
 - [`yamb-002`](to-do/yamb-002-submit-from-scoresheet.md): Submit a game straight from the scoresheet (builds the scoresheet ↔ recorded game link)
 - [`yamb-005`](to-do/yamb-005-delete-scoresheet-leaves-recorded-game.md): Deleting a scoresheet leaves its recorded game behind (with yamb-002)
 - [`shared-008`](to-do/shared-008-score-entry-overhaul.md): The bigger overhaul of score entry (scope still to agree; **remind the owner** when the accounts work is done)

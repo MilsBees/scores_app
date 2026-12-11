@@ -56,7 +56,14 @@ def games_of(person):
 
     YambGame, Sheet = _model('yamb.YambGame'), _model('yamb.YambScoresheet')
     solo, shared = _split(YambGame.objects.filter(yamb_scoresheets__player=person).distinct(), Sheet, person)
-    add('Yamb', solo, shared, lambda g: f"scoresheet, {g.created_at:%d %b %Y}")
+    # A scoresheet linked to a recorded game listed above is the same real game (yamb-002):
+    # list it once, but still delete both.
+    listed = {g.pk for g in result.solo_games} | set(
+        Game.objects.filter(scores__player=person).values_list('pk', flat=True))
+    add('Yamb', [g for g in solo if g.recorded_game_id not in listed],
+        [g for g in shared if g.recorded_game_id not in listed],
+        lambda g: f"scoresheet, {g.created_at:%d %b %Y}")
+    result.solo_games += [g for g in solo if g.recorded_game_id in listed]
 
     SjoelenGame, SjoelenScore = _model('sjoelen.SjoelenGame'), _model('sjoelen.SjoelenScore')
     solo, shared = _split(SjoelenGame.objects.filter(scores__player=person).distinct(), SjoelenScore, person)

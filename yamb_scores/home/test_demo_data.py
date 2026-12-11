@@ -105,6 +105,8 @@ class FillsEmptyDatabaseTests(TestCase):
         self.assertGreaterEqual(Player.objects.count(), 8)
         self.assertGreaterEqual(Game.objects.count(), 30)
         self.assertGreaterEqual(YambGame.objects.count(), 15)
+        # yamb-002: demo scoresheets are linked to their recorded game, like new ones in the app.
+        self.assertFalse(YambGame.objects.filter(recorded_game__isnull=True).exists())
         self.assertGreaterEqual(SquashSession.objects.count(), 10)
         self.assertGreaterEqual(SquashMatch.objects.count(), 40)
         self.assertGreaterEqual(SjoelenGame.objects.count(), 25)

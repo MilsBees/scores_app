@@ -8,6 +8,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import timedelta
 
+from django.utils.timezone import localtime
+
 from yamb.models import Game, YambGame
 
 # A recorded game counts as "from this sheet" when it has exactly the same players and was
@@ -42,12 +44,12 @@ def describe_scores(pairs):
 def describe_yamb_game(yamb_game):
     pairs = [(s.player.name, s.final_score if s.final_score is not None else '…')
              for s in yamb_game.yamb_scoresheets.all()]
-    return f'scoresheet game #{yamb_game.pk} ({yamb_game.created_at:%Y-%m-%d %H:%M}, {describe_scores(pairs)})'
+    return f'scoresheet game #{yamb_game.pk} ({localtime(yamb_game.created_at):%Y-%m-%d %H:%M}, {describe_scores(pairs)})'
 
 
 def describe_game(game):
     pairs = [(s.player.name, s.score) for s in game.scores.all()]
-    return f'recorded game #{game.pk} ({game.played_at:%Y-%m-%d %H:%M}, {describe_scores(pairs)})'
+    return f'recorded game #{game.pk} ({localtime(game.played_at):%Y-%m-%d %H:%M}, {describe_scores(pairs)})'
 
 
 def find_unlinked():

@@ -234,7 +234,12 @@ def delete_yamb_scoresheet(request, game_pk, scoresheet_pk):
     yamb_game = get_object_or_404(YambGame, pk=game_pk)
     scoresheet = get_object_or_404(YambScoresheet, pk=scoresheet_pk, game=yamb_game)
     
-    recorded = yamb_game.recorded_game is not None
+    # Only ask when this player actually has a score on the leaderboard for this game.
+    recorded_score = (
+        yamb_game.recorded_game.scores.filter(player_id=scoresheet.player_id).first()
+        if yamb_game.recorded_game_id else None
+    )
+    recorded = recorded_score is not None
     choice_missing = False
     if request.method == 'POST':
         choice = request.POST.get('recorded_score')
@@ -250,6 +255,7 @@ def delete_yamb_scoresheet(request, game_pk, scoresheet_pk):
         'yamb_game': yamb_game,
         'scoresheet': scoresheet,
         'recorded': recorded,
+        'recorded_score': recorded_score,
         'choice_missing': choice_missing,
     })
 

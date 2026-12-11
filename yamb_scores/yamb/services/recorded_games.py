@@ -31,8 +31,13 @@ def sync_recorded_game(yamb_game, replaced_player_id=None, force=False):
     sheets = list(yamb_game.yamb_scoresheets.all())
     if not yamb_game.recorded_game_id and not (yamb_game.auto_record or force):
         return NOT_LINKED
+    sheet_players = {sheet.player_id for sheet in sheets}
+    moved = False
+    if yamb_game.recorded_game_id and replaced_player_id and replaced_player_id not in sheet_players:
+        # Even with an unfinished sheet: later syncs no longer know who was replaced.
+        moved = yamb_game.recorded_game.scores.filter(player_id=replaced_player_id).delete()[0] > 0
     if not is_complete(sheets):
-        return INCOMPLETE
+        return UPDATED if moved else INCOMPLETE
 
     if not yamb_game.recorded_game_id:
         game = Game.objects.create()
@@ -44,10 +49,7 @@ def sync_recorded_game(yamb_game, replaced_player_id=None, force=False):
         return RECORDED
 
     game = yamb_game.recorded_game
-    sheet_players = {sheet.player_id for sheet in sheets}
-    changed = False
-    if replaced_player_id and replaced_player_id not in sheet_players:
-        changed = game.scores.filter(player_id=replaced_player_id).delete()[0] > 0
+    changed = moved
     existing = {score.player_id: score for score in game.scores.all()}
     for sheet in sheets:
         score = existing.get(sheet.player_id)
