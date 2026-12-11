@@ -1,5 +1,7 @@
 # Games Over Time graphs (YTD for all three apps)
 
+**Epic:** Statistics (part of shared-020)
+
 ### Who
 
 <!--Who does this benefit or who will this affect? Who should be able to view this?-->

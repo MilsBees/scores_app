@@ -1,5 +1,7 @@
 # Unified player model
 
+**Epic:** Accounts and players · in progress (PR 4 left)
+
 Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-and-write-protection.md)).
 
 ### Who
@@ -30,7 +32,7 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
   - The name only disappears completely once it has no games left.
   - The messages say plainly why a name stays, and that nothing changed when nothing could be removed (owner's review, 2026-12-09).
 - [x] Every game's Players page lists everyone, the same as the player dropdowns; stats only show who played that game (owner's review, 2026-12-09). *(PR 2)*
-- [ ] Picking players in a new game is quick (owner's choice, 2026-12-09, replaces the type-to-search idea). *(PR 3)*
+- [x] Picking players in a new game is quick (owner's choice, 2026-12-09, replaces the type-to-search idea). *(PR 3)*
   - The dropdown shows the logged-in person first (if their login is linked), then people who played *that* game in the last 6 months. Nothing is filled in automatically.
   - Everything happens inside the dropdown (owner's rework, 2026-12-11). There is no separate "Show all players" button.
   - "＋ Show more players" keeps the list open and adds the "Other players" group at the end, briefly highlighted with a "5 more players added" line. Every dropdown on the page then lists everyone.

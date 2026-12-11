@@ -1,5 +1,7 @@
 # Overhaul of the app and how scores are entered
 
+**Epic:** Score entry and correct numbers (the umbrella for the bigger overhaul)
+
 ### Who
 - Everyone who enters scores, especially the non-technical users
 

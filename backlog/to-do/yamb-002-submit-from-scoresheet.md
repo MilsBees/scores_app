@@ -1,5 +1,7 @@
 # Submit a new Yamb game directly from the scoresheet
 
+**Epic:** Score entry and correct numbers
+
 ### Who
 
 <!--Who does this benefit or who will this affect? Who should be able to view this?-->

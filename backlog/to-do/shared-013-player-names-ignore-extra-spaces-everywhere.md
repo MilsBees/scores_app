@@ -1,5 +1,7 @@
 # Player names ignore extra spaces everywhere
 
+**Epic:** Accounts and players
+
 ### Who
 - Everyone looking at the Players page or a leaderboard
 - The owner, when adding or fixing players in Django admin

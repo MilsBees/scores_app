@@ -1,5 +1,7 @@
 # Request a login and register by invite
 
+**Epic:** Accounts and players
+
 Part 4 of the login system (needs [`shared-004b`](shared-004b-unified-player-model.md)).
 
 ### Who

@@ -1,5 +1,7 @@
 # Remove (or make safe) the unused Squash analysis template
 
+**Epic:** Security
+
 ### Who
 
 - Nobody today: no URL or view renders `squash/templates/squash/analysis.html`

@@ -1,5 +1,7 @@
 # Blank rounds give inconsistent Sjoelen leaderboard numbers
 
+**Epic:** Score entry and correct numbers
+
 ### Who
 
 - Sjoelen players looking at the leaderboard

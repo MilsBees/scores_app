@@ -1,5 +1,7 @@
 # Editing a Yamb scoresheet records the game a second time
 
+**Epic:** Score entry and correct numbers · **First step of that epic**
+
 ### Who
 - Yamb players who correct a scoresheet after the game was recorded
 - Everyone reading the Yamb leaderboard and statistics (they count the duplicate)
