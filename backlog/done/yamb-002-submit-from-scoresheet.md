@@ -1,6 +1,6 @@
 # Link each scoresheet to its recorded game
 
-**Epic:** Score entry and correct numbers · **Now**
+**Epic:** Score entry and correct numbers · done (2026-12-11)
 
 Combines three items (owner's choice, 2026-12-11: fix them together and deploy them together, so there's no period of fixing scores by hand in Django admin):
 - **yamb-002:** after saving a scoresheet you had to press Save a second time on "New game". If you forgot, the game never reached the leaderboard.
@@ -17,15 +17,15 @@ Combines three items (owner's choice, 2026-12-11: fix them together and deploy t
 - Missing, duplicate and deleted-but-still-counted games make the leaderboard and statistics wrong. The app is in daily use, so this comes first.
 
 ### Acceptance Criteria
-- [ ] A scoresheet game has an optional link to its recorded game. The migration is reversible and leaves old data untouched.
-- [ ] Saving a new scoresheet records the game straight away, once every sheet in it is complete. There's no second Save on "New game".
-- [ ] A half-filled game is not recorded yet; it's recorded as soon as its last sheet is completed.
-- [ ] Editing a sheet updates the recorded scores. It never creates an extra recorded game.
-- [ ] Deleting a sheet of a recorded game asks whether to remove that score from the leaderboard too. Nothing is removed without that choice.
-- [ ] The scoresheet page says plainly whether the game is on the leaderboard.
-- [ ] "New game" still works for games played on paper.
-- [ ] Old data: a command (dry run first, then `--apply`) links old sheets to their recorded game when the match is certain, and lists for the owner:
+- [x] A scoresheet game has an optional link to its recorded game. The migration is reversible and leaves old data untouched.
+- [x] Saving a new scoresheet records the game straight away, once every sheet in it is complete. There's no second Save on "New game".
+- [x] A half-filled game is not recorded yet; it's recorded as soon as its last sheet is completed.
+- [x] Editing a sheet updates the recorded scores. It never creates an extra recorded game.
+- [x] Deleting a sheet of a recorded game asks whether to remove that score from the leaderboard too. Nothing is removed without that choice.
+- [x] The scoresheet page says plainly whether the game is on the leaderboard.
+- [x] "New game" still works for games played on paper.
+- [x] Old data: a command (dry run first, then `--apply`) links old sheets to their recorded game when the match is certain, and lists for the owner:
   - likely duplicates (the same players on the same day as a sheet),
   - sheets that were never recorded,
   - and lets the owner link, record or remove those one by one, without Django admin.
-- [ ] Tests reproduce each of the three bugs first, then pass.
+- [x] Tests reproduce each of the three bugs first, then pass.

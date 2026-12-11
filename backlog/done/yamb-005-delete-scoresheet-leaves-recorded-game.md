@@ -15,8 +15,8 @@
 - A deleted game that still counts gives wrong statistics, and the user can't tell.
 
 ### Acceptance Criteria
-- [ ] Deleting a scoresheet that was recorded asks whether to remove the recorded game too; nothing is removed without asking.
-- [ ] A test proves the behaviour.
+- [x] Deleting a scoresheet that was recorded asks whether to remove the recorded game too; nothing is removed without asking.
+- [x] A test proves the behaviour.
 
 ### Notes
 - Needs the link between scoresheet and recorded game that yamb-003 recommends; best done together with yamb-002.
