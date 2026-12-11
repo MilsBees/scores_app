@@ -1,6 +1,6 @@
 # Changing a scoresheet to a player already in that game crashes
 
-**Epic:** Score entry and correct numbers
+**Epic:** Score entry and correct numbers · done in the yamb-002 PR (owner's request, 2026-12-11)
 
 ### Who
 - Anyone correcting the player on a Yamb scoresheet
@@ -14,5 +14,5 @@
 - An error page is exactly what the parents can't work around. Nothing is saved, so no data is lost.
 
 ### Acceptance Criteria
-- [ ] Saving shows a clear message ("Anna already has a sheet in this game") and changes nothing.
-- [ ] A test reproduces the crash first, then passes.
+- [x] Saving shows a clear message ("Anna already has a sheet in this game") and changes nothing.
+- [x] A test reproduces the crash first, then passes.

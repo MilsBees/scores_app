@@ -206,6 +206,11 @@ def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
         form = YambScoresheetForm(request.POST, instance=scoresheet, players=players)
         previous_player_id = scoresheet.player_id
         if form.is_valid():
+            # One sheet per player per game; the form can't check this itself (yamb-008).
+            player = form.cleaned_data.get('player')
+            if player and yamb_game.yamb_scoresheets.exclude(pk=scoresheet.pk).filter(player=player).exists():
+                form.add_error(None, f'{player.name} already has a sheet in this game.')
+        if form.is_valid():
             with transaction.atomic():
                 form.save()
                 was_recorded = yamb_game.recorded_game_id is not None

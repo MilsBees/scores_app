@@ -165,6 +165,22 @@ class EditingAScoresheetTests(LinkedGameTestCase):
             {("Anna", COMPLETE_SHEET_FINAL_SCORE), ("Cleo", COMPLETE_SHEET_FINAL_SCORE)},
         )
 
+    def test_picking_a_player_who_already_has_a_sheet_is_refused(self):
+        """yamb-008: a clear message instead of an error page; nothing changes."""
+        yamb_game = self.linked_game([self.anna, self.bram])
+        sheet = yamb_game.yamb_scoresheets.get(player=self.bram)
+
+        response = self.edit(sheet, self.anna, EDITED_SHEET)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Anna already has a sheet in this game.")
+        sheet.refresh_from_db()
+        self.assertEqual((sheet.player, sheet.final_score), (self.bram, COMPLETE_SHEET_FINAL_SCORE))
+        self.assertEqual(
+            recorded_scores(Game.objects.get()),
+            {("Anna", COMPLETE_SHEET_FINAL_SCORE), ("Bram", COMPLETE_SHEET_FINAL_SCORE)},
+        )
+
     def test_making_a_recorded_sheet_incomplete_leaves_the_leaderboard_alone(self):
         yamb_game = self.linked_game([self.anna])
         half = {k: v for k, v in COMPLETE_SHEET.items() if not k.startswith("row_p_")}
