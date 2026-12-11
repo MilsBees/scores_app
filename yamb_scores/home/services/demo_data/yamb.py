@@ -8,7 +8,8 @@ from .players import SKILL, YAMB_PLAYERS, game_days, moment
 
 COLUMNS = ['down', 'up', 'l', 's']
 NUMBER_ROWS = {'1': 10, '2': 20, '3': 30, '4': 40, '5': 50, '6': 60}  # points per die over/under 12
-FIXED_ROWS = {'fh': (40, 0.75), 'c': (60, 0.55), 's': (80, 0.45), 'p': (100, 0.3)}  # value, base chance
+FIXED_ROWS = {'fh': (40, 0.45), 'c': (60, 0.25), 's': (80, 0.1), 'p': (100, 0.03)}  # value, base chance
+# Tuned with the owner: a typical average is 500-600; over 600 is really good, 500 not so good.
 GAMES = 38  # every other one also has full scoresheets
 
 
@@ -16,7 +17,7 @@ def scoresheet_values(rng, skill):
     """All cells and row totals of one filled-in scoresheet, plus its final score."""
     values = {}
     for row, per_die in NUMBER_ROWS.items():
-        cells = [rng.choices(range(6), weights=[1, 2, 5, 9, 4 + 4 * skill, 1 + 3 * skill])[0] for _ in COLUMNS]
+        cells = [rng.choices(range(6), weights=[0, 0.3, 5, 14, 3 + 3 * skill, 0.3 + 0.7 * skill])[0] for _ in COLUMNS]
         values.update({f'row_{row}_{col}': n for col, n in zip(COLUMNS, cells)})
         values[f'row_{row}_total'] = (sum(cells) - 12) * per_die
 
@@ -29,7 +30,7 @@ def scoresheet_values(rng, skill):
     values['row_l_total'] = sum(lows)
 
     for row, (points, chance) in FIXED_ROWS.items():
-        cells = [points if rng.random() < chance + 0.2 * skill else 0 for _ in COLUMNS]
+        cells = [points if rng.random() < chance + 0.25 * skill else 0 for _ in COLUMNS]
         values.update({f'row_{row}_{col}': n for col, n in zip(COLUMNS, cells)})
         values[f'row_{row}_total'] = sum(cells)
 

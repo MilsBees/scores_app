@@ -6,6 +6,7 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from django.db import transaction
+from django.db.models import Avg
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -165,6 +166,19 @@ class FillsEmptyDatabaseTests(TestCase):
                 totals = [getattr(sheet, f) for f in YAMB_ROW_TOTALS]
                 self.assertNotIn(None, totals)
                 self.assertEqual(sheet.final_score, sum(totals))
+
+    def test_yamb_averages_look_like_real_games(self):
+        # The owner's real games average 500-600: over 600 is really good, 500 not so good.
+        self.assertTrue(500 <= Score.objects.aggregate(avg=Avg('score'))['avg'] <= 600)
+        averages = dict(
+            Player.objects.annotate(avg=Avg('yamb_scores__score'))
+            .filter(avg__isnull=False).values_list('name', 'avg')
+        )
+        for name, avg in averages.items():
+            with self.subTest(name):
+                self.assertTrue(480 <= avg <= 680, avg)
+        self.assertGreater(averages['Jan de Vries'], 600)  # the strongest player
+        self.assertLess(averages['Pieter Smit'], 550)      # one of the weakest
 
     def test_yamb_scoresheet_games_also_have_quick_scores(self):
         # The real flow: after a scoresheet game, the final scores are saved as a quick game too.
