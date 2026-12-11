@@ -1,5 +1,7 @@
 # Statistics views hand chart data to the templates as plain data
 
+**Epic:** Code quality
+
 ### Who
 
 - Whoever works on the statistics pages next (no visible change for users)

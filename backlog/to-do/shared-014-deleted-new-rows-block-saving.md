@@ -1,5 +1,7 @@
 # A deleted extra row can block saving a game
 
+**Epic:** Score entry and correct numbers
+
 ### Who
 - Anyone entering a Yamb game or a Squash session who adds a row with "+ Add" and then deletes it again
 

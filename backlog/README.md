@@ -8,6 +8,7 @@ This replaces the earlier multi-agent process (12 mandatory hand-offs, synced ro
 |---|---|
 | Goals, priorities, and the order of work | [`ROADMAP.md`](ROADMAP.md) |
 | Work items | `to-do/` and `done/` |
+| Epics (items grouped by area) and the at-a-glance table | [`ROADMAP.md`](ROADMAP.md) |
 | Project facts, commands, rules for Claude | [`../CLAUDE.md`](../CLAUDE.md) |
 | Deploying to PythonAnywhere | [`../docs/DEPLOY.md`](../docs/DEPLOY.md) |
 
@@ -31,16 +32,20 @@ The current state is always: `ROADMAP.md` + open PRs on GitHub + `git log`. No s
 6. **Accept (owner gate 2):** CI is green, the owner runs the app locally and works through "How to check", then merges or asks for fixes in the PR or chat.
 7. **Deploy** whenever convenient, following `docs/DEPLOY.md`.
 
-New ideas or out-of-scope findings become new item files in `to-do/` and get a place in the roadmap. They don't get done on the side.
+New ideas or out-of-scope findings become new item files in `to-do/`, get an epic, and get a place in the roadmap. They don't get done on the side.
 
 ## Item files
 
 Name: `<app>-NNN-short-slug.md`, where `<app>` is `shared`, `yamb`, `squash`, `sjoelen` or `wedding`. Sub-items of a big item get a letter (`shared-004a-…`).
 
+Every item names its **epic** (one of the epics in `ROADMAP.md`) on the line under its title. A new area of work gets a new epic in the roadmap first.
+
 Template:
 
 ```markdown
 # <Title>
+
+**Epic:** <epic name from ROADMAP.md>
 
 ### Who
 - Who benefits / is affected?

@@ -1,5 +1,7 @@
 # Deleting a scoresheet leaves its recorded game behind
 
+**Epic:** Score entry and correct numbers
+
 ### Who
 - Yamb players who delete a scoresheet (for example a test or a mistake)
 - Everyone reading the leaderboard and statistics

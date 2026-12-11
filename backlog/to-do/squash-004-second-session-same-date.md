@@ -1,5 +1,7 @@
 # Allow more than one Squash session on the same day
 
+**Epic:** Score entry and correct numbers
+
 ### Who
 
 - Squash players who play twice in a day (for example, a morning and an afternoon session)

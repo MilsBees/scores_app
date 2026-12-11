@@ -1,5 +1,7 @@
 # Pin the chart libraries the statistics pages load
 
+**Epic:** Security
+
 ### Who
 
 - Everyone who opens a statistics page

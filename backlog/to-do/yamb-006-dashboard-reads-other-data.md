@@ -1,5 +1,7 @@
 # The Yamb dashboard page shows different numbers from the leaderboard
 
+**Epic:** Look and feel (UX/UI) (decided as part of shared-016)
+
 ### Who
 - Anyone who opens `/yamb/dashboard/`
 

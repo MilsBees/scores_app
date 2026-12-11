@@ -1,5 +1,7 @@
 # Refactor Python Code for Maintainability
 
+**Epic:** Code quality · **First step of that epic** (finish splitting the Squash views)
+
 ### Who
 
 <!--Who does this benefit or who will this affect? Who should be able to view this?-->
