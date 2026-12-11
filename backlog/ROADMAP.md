@@ -27,12 +27,9 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Later
 
-- [`shared-010`](to-do/shared-010-safe-player-names-in-statistics-charts.md): Safe player names in the statistics charts (security; found 2026-12-08, owner to place it)
-- [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; **remind the owner** about shared-008 before starting)
 - [`shared-012`](to-do/shared-012-pin-chart-libraries.md): Pin the chart libraries on the statistics pages (security; found 2026-12-10, owner to place it)
 - [`squash-005`](to-do/squash-005-unused-analysis-template.md): Remove (or make safe) the unused Squash analysis template (security; found 2026-12-10, owner to place it)
 - [`shared-011`](to-do/shared-011-chart-data-without-json-dumps.md): Statistics views pass chart data as plain data (cleanup after PR #8; owner to place it)
-- [`shared-009`](to-do/shared-009-demo-data-for-local-testing.md): Demo data to fill a fresh local database for testing (after shared-004b)
 - [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; yamb-003 recommends a small fix on its own, not folded into shared-008; owner to place)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
