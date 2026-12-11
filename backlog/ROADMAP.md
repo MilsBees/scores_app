@@ -30,7 +30,7 @@ There are no deadlines; this is a hobby project worked on in bursts.
 - [`shared-012`](to-do/shared-012-pin-chart-libraries.md): Pin the chart libraries on the statistics pages (security; found 2026-12-10, owner to place it)
 - [`squash-005`](to-do/squash-005-unused-analysis-template.md): Remove (or make safe) the unused Squash analysis template (security; found 2026-12-10, owner to place it)
 - [`shared-011`](to-do/shared-011-chart-data-without-json-dumps.md): Statistics views pass chart data as plain data (cleanup after PR #8; owner to place it)
-- [`shared-009`](to-do/shared-009-demo-data-for-local-testing.md): Demo data to fill a fresh local database for testing (after shared-004b)
+- [`shared-013`](to-do/shared-013-player-names-ignore-extra-spaces-everywhere.md): Player names ignore extra spaces everywhere, including Django admin and the database (found 2026-12-11 via shared-009; owner to place it)
 - [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; yamb-003 recommends a small fix on its own, not folded into shared-008; owner to place)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
@@ -47,6 +47,7 @@ Security is the main goal, so it comes first. The tests come before it so the au
 
 ## Done
 
+- [`shared-009`](done/shared-009-demo-data-for-local-testing.md): Demo data for a fresh local database (`load_demo_data`; see `docs/LOCAL_DEMO_DATA.md`)
 - [`shared-010`](done/shared-010-safe-player-names-in-statistics-charts.md): Player names can't break or take over the statistics charts
 - [`yamb-003`](done/yamb-003-investigate-game-vs-scoresheet-model-overlap.md): Yamb Game vs Scoresheet investigation (report: [`docs/yamb-game-vs-scoresheet.md`](../docs/yamb-game-vs-scoresheet.md))
 - [`shared-006`](done/shared-006-test-safety-net.md): Test safety net (route, data-rule and admin tests, plus the URL registry)
