@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Player
+from accounts.services.players import name_key, normalise
 from sjoelen.models import SjoelenGame, SjoelenScore
 from squash.models import SquashMatch, SquashSession, SquashSet
 from yamb.models import Game, Score, YambGame, YambScoresheet
@@ -126,9 +127,9 @@ class FillsEmptyDatabaseTests(TestCase):
 
     def test_tricky_names(self):
         names = set(Player.objects.values_list('name', flat=True))
-        # Differ only in spacing (the shared list doesn't allow capital-only twins).
-        self.assertIn('Anna Bakker', names)
-        self.assertIn('Anna  Bakker', names)
+        # Never two names the app itself would treat as the same person (spaces or capitals).
+        self.assertEqual(len({name_key(n) for n in names}), len(names))
+        self.assertTrue(all(n == normalise(n) for n in names))
         # Look-alikes.
         self.assertTrue({'Jan de Vries', 'Jan de Vries Jr.', 'Jaap de Vries'} <= names)
 

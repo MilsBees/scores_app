@@ -8,7 +8,7 @@ It's only for your own computer. It never runs on PythonAnywhere.
 
 - **Players:** 9 made-up people with no login accounts:
   - look-alike names: Jan de Vries, Jan de Vries Jr. and Jaap de Vries
-  - two names that differ only by an extra space: "Anna Bakker" and "Anna  Bakker"
+  - an occasional player, Femke Jansen, with only a few games (tick "Show players with <5 games" on the Sjoelen leaderboard to see this player)
   - a guest, Guest Sam, who played one Sjoelen game
 - **Yamb:** about 38 games, averaging about 585 (roughly 525 for the weakest player up to 625 for the strongest, like real games). About half have full scoresheets, which feed the dashboard and the row records on the statistics page. Every game also has quick scores, which feed the leaderboard.
 - **Squash:** a session about every week, with several matches each. Some sessions use 11-point sets and some 21-point. There are close "win by two" sets, and some sessions end with an unfinished set.

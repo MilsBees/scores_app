@@ -13,7 +13,7 @@ SKILL = {
     'Jan de Vries Jr.': 0.6,   # look-alike
     'Jaap de Vries': 0.4,      # look-alike
     'Anna Bakker': 0.7,
-    'Anna  Bakker': 0.3,       # differs only by an extra space
+    'Femke Jansen': 0.3,       # plays only now and then (fewer than 5 games per game type)
     'Sanne Visser': 0.55,
     'Pieter Smit': 0.45,
     'Lotte Mulder': 0.65,
@@ -23,7 +23,7 @@ SKILL = {
 YAMB_PLAYERS = ['Jan de Vries', 'Jaap de Vries', 'Anna Bakker', 'Sanne Visser', 'Pieter Smit', 'Lotte Mulder']
 SQUASH_REGULARS = ['Jan de Vries', 'Jan de Vries Jr.', 'Pieter Smit', 'Sanne Visser']
 SJOELEN_PLAYERS = ['Jan de Vries', 'Jaap de Vries', 'Anna Bakker', 'Lotte Mulder', 'Sanne Visser']
-OCCASIONAL = 'Anna  Bakker'  # turns up now and then in Squash and Sjoelen
+OCCASIONAL = 'Femke Jansen'  # turns up now and then in Squash and Sjoelen
 GUEST = 'Guest Sam'
 
 
