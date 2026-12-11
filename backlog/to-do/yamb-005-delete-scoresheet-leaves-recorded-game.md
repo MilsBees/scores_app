@@ -1,6 +1,6 @@
 # Deleting a scoresheet leaves its recorded game behind
 
-**Epic:** Score entry and correct numbers
+**Epic:** Score entry and correct numbers · merged into [`yamb-002`](yamb-002-submit-from-scoresheet.md) (owner's choice, 2026-12-11)
 
 ### Who
 - Yamb players who delete a scoresheet (for example a test or a mistake)

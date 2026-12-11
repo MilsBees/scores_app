@@ -62,9 +62,7 @@ class YambScoresheetPostTests(TestCase):
         response = self.client.post(reverse("scores:new_yamb"), data)
 
         game = YambGame.objects.get()
-        self.assertRedirects(
-            response, f"{reverse('scores:new_game')}?yamb_game_id={game.pk}", fetch_redirect_response=False
-        )
+        self.assertRedirects(response, reverse("scores:yamb_detail", args=[game.pk]))
         sheet = game.yamb_scoresheets.get()
         self.assertEqual(sheet.player, self.anna)
         self.assertEqual(sheet.final_score, COMPLETE_SHEET_FINAL_SCORE)
@@ -88,9 +86,7 @@ class YambScoresheetPostTests(TestCase):
 
         response = self.client.post(reverse("scores:edit_yamb_scoresheet", args=[game.pk, sheet.pk]), data)
 
-        self.assertRedirects(
-            response, f"{reverse('scores:new_game')}?yamb_game_id={game.pk}", fetch_redirect_response=False
-        )
+        self.assertRedirects(response, reverse("scores:yamb_detail", args=[game.pk]))
         sheet.refresh_from_db()
         self.assertEqual(sheet.row_p_total, 0)
         self.assertEqual(sheet.final_score, COMPLETE_SHEET_FINAL_SCORE - 100)

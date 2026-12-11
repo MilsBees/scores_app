@@ -41,7 +41,15 @@ class YambGame(models.Model):
     """A Yamb game session with scoresheet(s)"""
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+    # yamb-002: the recorded game (leaderboard result) this scoresheet game was saved as.
+    recorded_game = models.OneToOneField(
+        Game, null=True, blank=True, on_delete=models.SET_NULL, related_name='scoresheet_game'
+    )
+    # True for scoresheet games made since the link exists: they're recorded as soon as every
+    # sheet is complete. Older ones may already be on the leaderboard unlinked, so the app never
+    # records those by itself (see the link_yamb_scoresheets command).
+    auto_record = models.BooleanField(default=False)
+
     def __str__(self):
         players = self.yamb_scoresheets.values_list('player__name', flat=True)
         return f"Yamb Game #{self.id} - {', '.join(players) or 'No players'}"

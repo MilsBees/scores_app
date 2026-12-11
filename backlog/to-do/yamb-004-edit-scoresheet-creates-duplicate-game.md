@@ -1,6 +1,6 @@
 # Editing a Yamb scoresheet records the game a second time
 
-**Epic:** Score entry and correct numbers · **First step of that epic**
+**Epic:** Score entry and correct numbers · merged into [`yamb-002`](yamb-002-submit-from-scoresheet.md) (owner's choice, 2026-12-11)
 
 ### Who
 - Yamb players who correct a scoresheet after the game was recorded

@@ -1,31 +1,31 @@
-# Submit a new Yamb game directly from the scoresheet
+# Link each scoresheet to its recorded game
 
-**Epic:** Score entry and correct numbers
+**Epic:** Score entry and correct numbers · **Now**
+
+Combines three items (owner's choice, 2026-12-11: fix them together and deploy them together, so there's no period of fixing scores by hand in Django admin):
+- **yamb-002:** after saving a scoresheet you had to press Save a second time on "New game". If you forgot, the game never reached the leaderboard.
+- **yamb-004:** editing a scoresheet and saving the pre-filled "New game" page recorded the game a second time.
+- **yamb-005:** deleting a scoresheet left its recorded game on the leaderboard.
 
 ### Who
-
-<!--Who does this benefit or who will this affect? Who should be able to view this?-->
-
-- Yamb players
+- Yamb players who use the scoresheet; everyone reading the Yamb leaderboard and statistics
 
 ### What
-
-<!--What problem needs addressing?-->
-
-- Currently, we have seen cases where a user has filled in the scoresheet and pressed submit. This directs them to the New Game page, where they need to submit again to record the match.
-- We would like to make it so you can submit a New Game directly from a filled in scoresheet
+- The scoresheet (`YambGame` / `YambScoresheet`) and the recorded result (`Game` / `Score`) are not linked, so nothing keeps them in step. See [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md) (yamb-003, option A).
 
 ### Why
-
-<!--What value does this add?-->
-
-- If a user forgets to submit again, we will be missing data, which is a shame. 
+- Missing, duplicate and deleted-but-still-counted games make the leaderboard and statistics wrong. The app is in daily use, so this comes first.
 
 ### Acceptance Criteria
-
-<!--Testable done conditions; avoid implementation detail.-->
-
-- [ ] When a scoresheet is complete and a final score has been calculated, the user can submit the score as a new game directly
-
-### Notes
-- **yamb-003 outcome:** build the link between a scoresheet game and its recorded game here (saving records it, editing updates it, deleting asks; also closes yamb-005). Do it after shared-004b. See [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md).
+- [ ] A scoresheet game has an optional link to its recorded game. The migration is reversible and leaves old data untouched.
+- [ ] Saving a new scoresheet records the game straight away, once every sheet in it is complete. There's no second Save on "New game".
+- [ ] A half-filled game is not recorded yet; it's recorded as soon as its last sheet is completed.
+- [ ] Editing a sheet updates the recorded scores. It never creates an extra recorded game.
+- [ ] Deleting a sheet of a recorded game asks whether to remove that score from the leaderboard too. Nothing is removed without that choice.
+- [ ] The scoresheet page says plainly whether the game is on the leaderboard.
+- [ ] "New game" still works for games played on paper.
+- [ ] Old data: a command (dry run first, then `--apply`) links old sheets to their recorded game when the match is certain, and lists for the owner:
+  - likely duplicates (the same players on the same day as a sheet),
+  - sheets that were never recorded,
+  - and lets the owner link, record or remove those one by one, without Django admin.
+- [ ] Tests reproduce each of the three bugs first, then pass.

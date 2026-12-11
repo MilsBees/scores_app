@@ -61,11 +61,9 @@ class YambPagesWithDataTests(TestCase):
         response = self.client.get(reverse("scores:player_stats") + "?player=999999")
         self.assertEqual(response.status_code, 404)
 
-    def test_new_game_prefilled_from_yamb_game(self):
-        response = self.assert_page_ok(reverse("scores:new_game") + f"?yamb_game_id={self.yamb_game.pk}")
-        self.assertContains(response, "656")
-
-    def test_new_game_with_unknown_yamb_game_still_loads(self):
+    def test_new_game_with_old_yamb_game_link_still_loads(self):
+        """Old bookmarks with ?yamb_game_id= keep working; the page just isn't pre-filled (yamb-002)."""
+        self.assert_page_ok(reverse("scores:new_game") + f"?yamb_game_id={self.yamb_game.pk}")
         self.assert_page_ok(reverse("scores:new_game") + "?yamb_game_id=999999")
 
     def test_statistics_and_dashboard_show_data(self):
