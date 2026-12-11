@@ -27,7 +27,9 @@ There are no deadlines; this is a hobby project worked on in bursts.
 
 ## Later
 
-- [`shared-010`](to-do/shared-010-safe-player-names-in-statistics-charts.md): Safe player names in the statistics charts (security; found 2026-12-08, owner to place it)
+- [`shared-012`](to-do/shared-012-pin-chart-libraries.md): Pin the chart libraries on the statistics pages (security; found 2026-12-10, owner to place it)
+- [`squash-005`](to-do/squash-005-unused-analysis-template.md): Remove (or make safe) the unused Squash analysis template (security; found 2026-12-10, owner to place it)
+- [`shared-011`](to-do/shared-011-chart-data-without-json-dumps.md): Statistics views pass chart data as plain data (cleanup after PR #8; owner to place it)
 - [`shared-009`](to-do/shared-009-demo-data-for-local-testing.md): Demo data to fill a fresh local database for testing (after shared-004b)
 - [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (bug; yamb-003 recommends a small fix on its own, not folded into shared-008; owner to place)
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one session on the same day (morning + afternoon)
@@ -45,6 +47,7 @@ Security is the main goal, so it comes first. The tests come before it so the au
 
 ## Done
 
+- [`shared-010`](done/shared-010-safe-player-names-in-statistics-charts.md): Player names can't break or take over the statistics charts
 - [`yamb-003`](done/yamb-003-investigate-game-vs-scoresheet-model-overlap.md): Yamb Game vs Scoresheet investigation (report: [`docs/yamb-game-vs-scoresheet.md`](../docs/yamb-game-vs-scoresheet.md))
 - [`shared-006`](done/shared-006-test-safety-net.md): Test safety net (route, data-rule and admin tests, plus the URL registry)
 - [`squash-003`](done/squash-003-incomplete-set-detection.md): Incomplete-set detection (win by 2, manual tick, existing sets re-checked)
