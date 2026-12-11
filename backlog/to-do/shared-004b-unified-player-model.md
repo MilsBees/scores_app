@@ -32,8 +32,9 @@ Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-an
 - [x] Every game's Players page lists everyone, the same as the player dropdowns; stats only show who played that game (owner's review, 2026-12-09). *(PR 2)*
 - [ ] Picking players in a new game is quick (owner's choice, 2026-12-09, replaces the type-to-search idea). *(PR 3)*
   - The dropdown shows the logged-in person first (if their login is linked), then people who played *that* game in the last 6 months. Nothing is filled in automatically.
-  - "Show all players" and the last dropdown option ("Can't find someone? Show more players or add a new one…") reveal everyone else.
-  - That last option also shows a "New player name" box, so a new player can be added without going to the Players page. An existing name (capitals don't matter) is reused, never duplicated.
+  - Everything happens inside the dropdown (owner's rework, 2026-12-11). There is no separate "Show all players" button.
+  - "＋ Show more players" keeps the list open and adds the "Other players" group at the end, briefly highlighted with a "5 more players added" line. Every dropdown on the page then lists everyone.
+  - "＋ Add a new player" turns the dropdown into a text field, with a ✕ to go back to the list. An existing name (capitals don't matter) is reused, never duplicated.
   - Without JavaScript, or if nobody played that game recently, the dropdown simply shows everyone.
   - Used in Yamb new game and scoresheet, Squash new match and session, and Sjoelen new game.
 - [ ] The old per-app player models are removed only after the switch has been verified in production. *(PR 4)*

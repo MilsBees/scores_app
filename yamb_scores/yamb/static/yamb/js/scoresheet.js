@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   
   // The player dropdown (shared-004b part 3): copy the options of the first dropdown.
-  // accounts/js/player_picker.js then sorts out "Other players" and the "New player name" box.
+  // accounts/js/player_picker.js then draws its own list and the "Add a new player" text field.
   function getPlayerSelectHTML(formCount) {
     const firstPlayerSelect = document.querySelector('select[data-player-picker]');
     const optionsHTML = firstPlayerSelect

@@ -1,9 +1,14 @@
-"""The player dropdown in every new-game form (shared-004b part 3, owner's choices of 2026-12-09).
+"""The player dropdown in every new-game form (shared-004b part 3, owner's choices of 2026-12-09
+and 2026-12-11).
 
 The list starts with the logged-in person (if their login is linked), then the people who played
-*this* game in the last 6 months, A to Z. Everyone else goes into an "Other players" group, which
-`accounts/js/player_picker.js` folds away until "show more" is used. The last option opens a
-"New player name" box: that player is created when the form is posted.
+*this* game in the last 6 months, A to Z. Everyone else goes into an "Other players" group at the
+end. The last option, "Add a new player", comes with a "New player name" box: that player is
+created when the form is posted.
+
+`accounts/js/player_picker.js` hides this <select> and draws its own list from it: "Other players"
+stays out of sight until "Show more players" is chosen, and "Add a new player" swaps the dropdown
+for a text field. The <select> stays the real form field, so the posted data is the same either way.
 
 The server always accepts any existing player, so without JavaScript nobody gets stuck.
 Each game app decides who is "recent" (its own services/players.py) and its views pass the result
@@ -25,7 +30,7 @@ NEW_PLAYER = 'new'
 MAX_NAME_LENGTH = Player._meta.get_field('name').max_length
 RECENT = timedelta(days=183)  # "the last 6 months"
 OTHER_PLAYERS = 'Other players'
-NEW_PLAYER_LABEL = "Can't find someone? Show more players or add a new one…"
+NEW_PLAYER_LABEL = 'Add a new player…'
 
 
 def recent_since():

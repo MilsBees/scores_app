@@ -28,7 +28,6 @@
     <div class="card">
       {{ formset.management_form }}
       
-      {% include "includes/show_all_players.html" %}
       <div id="scoresheet-container" data-player-options='{{ players_json }}'>
       {% for form in formset.forms %}
         <div class="scoresheet-wrapper" style="margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 2px solid #ddd; position: relative;">
@@ -195,7 +194,10 @@
         
         // If player is selected but final score is empty, it's incomplete
         if (playerSelect && playerSelect.value && finalScore && !finalScore.value) {
-          const playerName = playerSelect.options[playerSelect.selectedIndex]?.text || 'Player';
+          const newName = wrapper.querySelector('[name$="-player_new"]');
+          const playerName = playerSelect.value === 'new'
+            ? (newName && newName.value.trim()) || 'new player'
+            : playerSelect.options[playerSelect.selectedIndex]?.text || 'Player';
           incompleteScores.push(`Scoresheet ${index + 1} (${playerName})`);
         }
       });
