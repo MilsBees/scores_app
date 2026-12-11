@@ -15,3 +15,4 @@
 
 ### Notes
 - **Reminder:** when the accounts work is done, or when yamb-004, yamb-002 or yamb-003 comes up, remind the owner about this overhaul and ask whether those items should be folded into it.
+- **yamb-003 outcome:** start from "scoresheet game linked to recorded game" (built in yamb-002). Decide here whether a full merge is worth it, and whether admin should show Yamb as one entry. If this starts before yamb-002 is done, fold yamb-002 in as the first slice. See [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md).

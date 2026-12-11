@@ -21,3 +21,4 @@
 ### Notes
 - **Reminder for the owner:** you plan a big overhaul of the app and how scores are entered once the accounts work (shared-004) is done ([`shared-008`](shared-008-score-entry-overhaul.md)). When this item comes up, ask whether to fix it on its own first or fold it into that overhaul.
 - Closely related: [`yamb-002`](yamb-002-submit-from-scoresheet.md) (submit straight from the scoresheet) and [`yamb-003`](yamb-003-investigate-game-vs-scoresheet-model-overlap.md) (Game vs Scoresheet overlap). The root cause is the same: two unlinked records for one game.
+- **yamb-003 outcome:** fix this on its own first, without a database change: after editing, go back to the sheet and tell the user the recorded score wasn't changed. Updating the recorded score itself comes with the link built in yamb-002. See [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md).
