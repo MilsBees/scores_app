@@ -9,7 +9,8 @@ from accounts import player_pages
 from accounts.models import Player
 from .models import SjoelenGame, SjoelenScore
 from .forms import SjoelenGameForm, SjoelenScoreFormSet
-from .services.players import sjoelen_players
+from .services.players import recent_sjoelen_players, sjoelen_players
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 
 def index(request):
@@ -17,12 +18,14 @@ def index(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_game(request):
     """Create a new Sjoelen game with scores for multiple players"""
+    picker = {'players': player_choices(request.user, recent_sjoelen_players())}
     if request.method == 'POST':
         form = SjoelenGameForm(request.POST)
         game = SjoelenGame()
-        formset = SjoelenScoreFormSet(request.POST, instance=game)
+        formset = SjoelenScoreFormSet(request.POST, instance=game, form_kwargs=picker)
         
         if form.is_valid() and formset.is_valid():
             # Check that at least one score entry has a player
@@ -52,17 +55,11 @@ def new_game(request):
                     return redirect(reverse('sjoelen:game_list'))
     else:
         form = SjoelenGameForm()
-        formset = SjoelenScoreFormSet(instance=SjoelenGame())
-    
-    # Get all players for the form
-    players = Player.objects.all().order_by('name').values('id', 'name')
-    import json
-    players_json = json.dumps(list(players))
-    
+        formset = SjoelenScoreFormSet(instance=SjoelenGame(), form_kwargs=picker)
+
     context = {
         'form': form,
         'formset': formset,
-        'players_json': players_json,
     }
     return render(request, 'sjoelen/new_game.html', context)
 

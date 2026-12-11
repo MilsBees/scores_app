@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import inlineformset_factory
 from django.core.exceptions import ValidationError
-from accounts.models import Player
+from accounts.player_picker import PlayerPickerField, PlayerPickerMixin, PlayerPickerSelect
 
 from .models import Game, Score, YambGame, YambScoresheet
 
@@ -29,12 +29,8 @@ class GameForm(forms.ModelForm):
         fields = []
 
 
-class ScoreForm(FriendlyErrorMixin, forms.ModelForm):
-    player = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
-        required=False,
-        label="Player",
-    )
+class ScoreForm(PlayerPickerMixin, FriendlyErrorMixin, forms.ModelForm):
+    player = PlayerPickerField(required=False, label="Player")
 
     class Meta:
         model = Score
@@ -89,14 +85,8 @@ class YambGameForm(forms.ModelForm):
         fields = []
 
 
-class YambScoresheetForm(FriendlyErrorMixin, forms.ModelForm):
-    player = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
-        required=True,
-        label="Player",
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        empty_label="-- Select a player --",
-    )
+class YambScoresheetForm(PlayerPickerMixin, FriendlyErrorMixin, forms.ModelForm):
+    player = PlayerPickerField(required=True, label="Player", widget=PlayerPickerSelect(attrs={'class': 'form-control'}))
 
     class Meta:
         model = YambScoresheet

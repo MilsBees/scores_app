@@ -10,7 +10,8 @@ from accounts import player_pages
 from accounts.models import Player
 from .models import Game, Score, YambGame, YambScoresheet
 from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
-from .services.players import yamb_players
+from .services.players import recent_yamb_players, yamb_players
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 def index(request):
     return render(request, 'scores/index.html')
@@ -23,6 +24,7 @@ def game_list(request):
     return render(request, 'scores/game_list.html', {'games': games})
 
 @login_required
+@keep_new_players_only_if_saved
 def new_game(request):
     # Check if we're coming from yamb_form with pre-populated data
     yamb_game_id = request.GET.get('yamb_game_id')
@@ -56,10 +58,11 @@ def new_game(request):
         validate_min=True,
     )
     
+    picker = {'players': player_choices(request.user, recent_yamb_players())}
     if request.method == 'POST':
         form = GameForm(request.POST)
         game = Game()
-        formset = DynamicScoreFormSet(request.POST, instance=game)
+        formset = DynamicScoreFormSet(request.POST, instance=game, form_kwargs=picker)
         if form.is_valid() and formset.is_valid():
             game = form.save()
             formset.instance = game
@@ -67,7 +70,7 @@ def new_game(request):
             return redirect(reverse('scores:game_list'))
     else:
         form = GameForm()
-        formset = DynamicScoreFormSet(instance=Game())
+        formset = DynamicScoreFormSet(instance=Game(), form_kwargs=picker)
         
         # Pre-populate formset if coming from yamb
         if initial_players:
@@ -153,12 +156,14 @@ def yamb_list(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_yamb(request):
     """Create a new Yamb game with scoresheets for multiple players"""
+    picker = {'players': player_choices(request.user, recent_yamb_players())}
     if request.method == 'POST':
         form = YambGameForm(request.POST)
         game = YambGame()
-        formset = YambScoresheetFormSet(request.POST, instance=game)
+        formset = YambScoresheetFormSet(request.POST, instance=game, form_kwargs=picker)
         if form.is_valid() and formset.is_valid():
             game = form.save()
             formset.instance = game
@@ -167,7 +172,7 @@ def new_yamb(request):
             return redirect(f"{reverse('scores:new_game')}?yamb_game_id={game.id}")
     else:
         form = YambGameForm()
-        formset = YambScoresheetFormSet(instance=YambGame())
+        formset = YambScoresheetFormSet(instance=YambGame(), form_kwargs=picker)
     
     # Get all players for the JavaScript form builder, with game counts
     from django.db.models import Count
@@ -195,19 +200,21 @@ def yamb_detail(request, pk):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
     """Edit a single scoresheet in a Yamb game"""
     yamb_game = get_object_or_404(YambGame, pk=game_pk)
     scoresheet = get_object_or_404(YambScoresheet, pk=scoresheet_pk, game=yamb_game)
     
+    players = player_choices(request.user, recent_yamb_players())
     if request.method == 'POST':
-        form = YambScoresheetForm(request.POST, instance=scoresheet)
+        form = YambScoresheetForm(request.POST, instance=scoresheet, players=players)
         if form.is_valid():
             form.save()
             # Redirect to new_game with yamb_game_id to pre-populate
             return redirect(f"{reverse('scores:new_game')}?yamb_game_id={yamb_game.id}")
     else:
-        form = YambScoresheetForm(instance=scoresheet)
+        form = YambScoresheetForm(instance=scoresheet, players=players)
     
     return render(request, 'scores/edit_yamb_scoresheet.html', {
         'yamb_game': yamb_game,

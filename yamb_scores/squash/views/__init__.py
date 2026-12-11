@@ -8,23 +8,25 @@ from datetime import datetime, timedelta, date
 from accounts import player_pages
 from accounts.models import Player
 from ..models import SquashMatch, SquashSet, SquashSession
-from ..services.players import squash_players
+from ..services.players import recent_squash_players, squash_players
+from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 from ..services.stats import get_leaderboard_stats
 from ..forms import (
     SquashMatchForm,
     SquashSessionForm,
     SquashSessionSetEntryFormSet,
     SquashSetFormSet,
-    get_or_create_player_case_insensitive,
 )
 
 def index(request):
     return render(request, 'squash/index.html')
 
 @login_required
+@keep_new_players_only_if_saved
 def new_match(request):
+    players = player_choices(request.user, recent_squash_players())
     if request.method == 'POST':
-        form = SquashMatchForm(request.POST)
+        form = SquashMatchForm(request.POST, players=players)
         match = SquashMatch()
         formset = SquashSetFormSet(request.POST, instance=match)
         
@@ -51,7 +53,7 @@ def new_match(request):
             formset.save()
             return redirect(reverse('squash:match_list'))
     else:
-        form = SquashMatchForm()
+        form = SquashMatchForm(players=players)
         formset = SquashSetFormSet(instance=SquashMatch())
     
     return render(request, 'squash/new_match.html', {
@@ -61,10 +63,12 @@ def new_match(request):
 
 
 @login_required
+@keep_new_players_only_if_saved
 def new_session(request):
+    picker = {"players": player_choices(request.user, recent_squash_players())}
     if request.method == "POST":
         session_form = SquashSessionForm(request.POST)
-        set_formset = SquashSessionSetEntryFormSet(request.POST, prefix="sets")
+        set_formset = SquashSessionSetEntryFormSet(request.POST, prefix="sets", form_kwargs=picker)
 
         if session_form.is_valid() and set_formset.is_valid():
             if set_formset.forms and set_formset.forms[0].cleaned_data.get("DELETE"):
@@ -123,7 +127,7 @@ def new_session(request):
             return redirect(reverse("squash:match_list"))
     else:
         session_form = SquashSessionForm()
-        set_formset = SquashSessionSetEntryFormSet(prefix="sets")
+        set_formset = SquashSessionSetEntryFormSet(prefix="sets", form_kwargs=picker)
 
     return render(
         request,

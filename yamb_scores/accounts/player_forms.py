@@ -2,7 +2,7 @@
 from django import forms
 
 from accounts.models import Player
-from accounts.services.players import normalise
+from accounts.services.players import normalise, tidy_name
 
 
 class PlayerNameForm(forms.ModelForm):
@@ -20,4 +20,4 @@ class PlayerNameForm(forms.ModelForm):
             existing = existing.exclude(pk=self.instance.pk)
         if existing.exists():
             raise forms.ValidationError(f"A player with the name '{name}' already exists.")
-        return name.title()
+        return tidy_name(name)

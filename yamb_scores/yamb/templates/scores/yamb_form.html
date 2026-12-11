@@ -194,7 +194,10 @@
         
         // If player is selected but final score is empty, it's incomplete
         if (playerSelect && playerSelect.value && finalScore && !finalScore.value) {
-          const playerName = playerSelect.options[playerSelect.selectedIndex]?.text || 'Player';
+          const newName = wrapper.querySelector('[name$="-player_new"]');
+          const playerName = playerSelect.value === 'new'
+            ? (newName && newName.value.trim()) || 'new player'
+            : playerSelect.options[playerSelect.selectedIndex]?.text || 'Player';
           incompleteScores.push(`Scoresheet ${index + 1} (${playerName})`);
         }
       });

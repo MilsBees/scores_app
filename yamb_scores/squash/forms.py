@@ -1,28 +1,18 @@
 from django import forms
-from django.db.models import Q
 from django.forms import formset_factory, inlineformset_factory
 
-from accounts.models import Player
-from accounts.services.players import get_or_create_person, normalise
+from accounts.player_picker import PlayerPickerField, PlayerPickerMixin
 
 from .models import SquashMatch, SquashSet, SquashSession
 
 
-def get_or_create_player_case_insensitive(name: str) -> Player:
-    if not normalise(name):
-        raise ValueError("Player name is required")
-    return get_or_create_person(name)
-
-
-class SquashMatchForm(forms.ModelForm):
-    player_1 = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
+class SquashMatchForm(PlayerPickerMixin, forms.ModelForm):
+    player_1 = PlayerPickerField(
         required=True,
         label="Player 1",
         error_messages={"required": "Player 1 is required."},
     )
-    player_2 = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
+    player_2 = PlayerPickerField(
         required=True,
         label="Player 2",
         error_messages={"required": "Player 2 is required."},
@@ -99,15 +89,13 @@ class SquashSessionForm(forms.ModelForm):
         }
 
 
-class SquashSessionSetEntryForm(forms.Form):
-    player_a = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
+class SquashSessionSetEntryForm(PlayerPickerMixin, forms.Form):
+    player_a = PlayerPickerField(
         required=True,
         label="Player A",
         error_messages={"required": "Player A is required."},
     )
-    player_b = forms.ModelChoiceField(
-        queryset=Player.objects.all().order_by('name'),
+    player_b = PlayerPickerField(
         required=True,
         label="Player B",
         error_messages={"required": "Player B is required."},

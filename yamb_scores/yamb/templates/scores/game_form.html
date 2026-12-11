@@ -77,7 +77,7 @@
       const playerOptions = firstPlayerSelect ? firstPlayerSelect.innerHTML : '<option value="">-- Select a player --</option>';
       
       const emptyForm = `
-        <td><select name="scores-${formCount}-player" required>${playerOptions}</select></td>
+        <td><select name="scores-${formCount}-player" data-player-picker required>${playerOptions}</select></td>
         <td><input type="text" name="scores-${formCount}-score" class="score-input" inputmode="numeric"></td>
         <td>
           <input type="hidden" name="scores-${formCount}-DELETE">
