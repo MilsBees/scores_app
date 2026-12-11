@@ -1,6 +1,6 @@
 # Unified player model
 
-**Epic:** Accounts and players · in progress (PR 4 left)
+**Epic:** Accounts and players · PR 4 left (next after the scoring bugs)
 
 Part 2 of the login system (follows [`shared-004a`](../done/shared-004a-login-and-write-protection.md)).
 
