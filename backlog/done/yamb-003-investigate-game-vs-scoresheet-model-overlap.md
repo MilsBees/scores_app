@@ -27,8 +27,12 @@
 
 <!--Testable done conditions; avoid implementation detail.-->
 
-- [ ] Document current responsibilities of `Game`, `Score`, `YambGame`, and `YambScoresheet`
-- [ ] Map how each model is used in views, forms, templates, stats, and admin
-- [ ] Confirm whether `YambGame` and `YambScoresheet` are truly distinct or effectively duplicates
-- [ ] Propose one recommended direction: keep separate with clear boundaries, or merge/simplify
-- [ ] List migration and backward-compatibility risks for the recommended direction
+- [x] Document current responsibilities of `Game`, `Score`, `YambGame`, and `YambScoresheet`
+- [x] Map how each model is used in views, forms, templates, stats, and admin
+- [x] Confirm whether `YambGame` and `YambScoresheet` are truly distinct or effectively duplicates
+- [x] Propose one recommended direction: keep separate with clear boundaries, or merge/simplify
+- [x] List migration and backward-compatibility risks for the recommended direction
+
+### Notes
+- Report: [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md).
+- Outcome: `YambGame`/`YambScoresheet` are a normal game + per-player pair, not duplicates. The overlap is with `Game`/`Score`, which aren't linked to them. Recommended: keep both and add a link (built in yamb-002); fix yamb-004 on its own first. New items: yamb-005, yamb-006.
