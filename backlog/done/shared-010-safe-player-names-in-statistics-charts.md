@@ -19,6 +19,11 @@
 
 ### Acceptance Criteria
 
-- [ ] Chart data reaches the page through Django's `json_script` (as the wedding board already does), not `|safe`.
-- [ ] A test names a player `</script><script>alert(1)</script>`, opens each statistics page, and checks that the name is shown as text and never runs.
-- [ ] The charts look and work the same as before.
+- [x] Chart data reaches the page through Django's `json_script` (as the wedding board already does), not `|safe`.
+- [x] A test names a player `</script><script>alert(1)</script>`, opens each statistics page, and checks that the name is shown as text and never runs.
+- [x] The charts look and work the same as before.
+
+### Notes
+
+- Done 2026-12-10. Template-only fix: PR #8 (shared-004b PR 3) was changing the game views at the same time, so the views still send `json.dumps` text and each page decodes it twice (`readChartData`). Dropping that is `shared-011`.
+- The tests live in each game's `tests/test_statistics_chart_safety.py`, with the shared checks in `config/tests/chart_safety.py`.

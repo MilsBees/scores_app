@@ -24,3 +24,6 @@
 <!--Testable done conditions; avoid implementation detail.-->
 
 - [ ] When a scoresheet is complete and a final score has been calculated, the user can submit the score as a new game directly
+
+### Notes
+- **yamb-003 outcome:** build the link between a scoresheet game and its recorded game here (saving records it, editing updates it, deleting asks; also closes yamb-005). Do it after shared-004b. See [`docs/yamb-game-vs-scoresheet.md`](../../docs/yamb-game-vs-scoresheet.md).

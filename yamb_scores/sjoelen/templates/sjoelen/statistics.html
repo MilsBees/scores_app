@@ -113,11 +113,21 @@
     </table>
   </div>
 
+  {# Chart data as inert JSON (shared-010): Django escapes <, > and & inside it. #}
+  {{ score_bins|json_script:"score-bins-data" }}
+  {{ games_by_date|json_script:"games-by-date-data" }}
+  {{ player_box_data|json_script:"player-box-data" }}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
   <script>
+    // Chart data arrives through json_script blocks (shared-010), never pasted into the script,
+    // so a player name can't end the script early. The view sends JSON text, which json_script
+    // wraps as a JSON string: decode twice.
+    function readChartData(id) {
+      return JSON.parse(JSON.parse(document.getElementById(id).textContent));
+    }
     // Score Distribution
-    const scoreBins = {{ score_bins|safe }};
+    const scoreBins = readChartData('score-bins-data');
     const labels = Object.keys(scoreBins);
     const data = Object.values(scoreBins);
     const maxBucketValue = Math.max(...data, 1);
@@ -176,7 +186,7 @@
     }
 
     // Games Over Time
-    const gamesByDate = {{ games_by_date|safe }};
+    const gamesByDate = readChartData('games-by-date-data');
     const dateLabels = Object.keys(gamesByDate).sort();
     const scatterData = dateLabels
       .map((date, index) => ({
@@ -263,7 +273,7 @@
     }
 
     // Player Box Plot
-    const playerBoxData = {{ player_box_data|safe }};
+    const playerBoxData = readChartData('player-box-data');
     const playerNames = Object.keys(playerBoxData);
     
     if (playerNames.length > 0) {
