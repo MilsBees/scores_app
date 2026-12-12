@@ -16,6 +16,8 @@ from yamb.services.recorded_games import sync_recorded_game
 SECTIONS = [
     (old.CERTAIN, 'Certain matches (linked with --apply)'),
     (old.SEVERAL_EXACT, 'More than one recorded game fits: choose one with --link, remove the others with --delete-game'),
+    (old.PART_OF_GAME, 'Already on the leaderboard, but the sheet covers only some of the players: '
+                       'connect them with --link (no score changes)'),
     (old.DIFFERENT_SCORE, 'Recorded with a different score, probably before the sheet was edited: '
                           '--link updates the recorded score to the sheet'),
     (old.NOT_RECORDED, 'Never recorded: add them to the leaderboard with --record'),
@@ -68,6 +70,8 @@ class Command(BaseCommand):
                     yamb_game.auto_record = True
                     yamb_game.save(update_fields=['auto_record'])
                     sync_recorded_game(yamb_game)
+                    # A new recorded game is dated now; this one was played when the sheet was made.
+                    Game.objects.filter(pk=yamb_game.recorded_game_id).update(played_at=yamb_game.created_at)
             for game in deletes:
                 self.say(f'{verb}delete {old.describe_game(game)}')
                 if apply:
@@ -94,6 +98,8 @@ class Command(BaseCommand):
                 self.say(f'  {old.describe_yamb_game(finding.yamb_game)}')
                 for game in finding.exact:
                     self.say(f'    same scores:      {old.describe_game(game)}')
+                for game in finding.partial:
+                    self.say(f'    same scores, more players: {old.describe_game(game)}')
                 for game in finding.others:
                     self.say(f'    different scores: {old.describe_game(game)}')
         if incomplete:
@@ -108,9 +114,11 @@ class Command(BaseCommand):
         links, records, deletes = [], [], []
         for yamb_id, game_id in options['link']:
             yamb_game, game = self.unlinked_yamb_game(yamb_id), self.free_game(game_id)
-            sheet_players = set(yamb_game.yamb_scoresheets.values_list('player_id', flat=True))
-            if sheet_players != set(game.scores.values_list('player_id', flat=True)):
-                raise CommandError(f'--link {yamb_id}:{game_id}: the players are not the same.')
+            sheet_scores = dict(yamb_game.yamb_scoresheets.values_list('player_id', 'final_score'))
+            game_scores = old.scores_of(game)
+            # A game with more players than the sheet is fine only if the sheet's scores are in it.
+            if sheet_scores.keys() != game_scores.keys() and not sheet_scores.items() <= game_scores.items():
+                raise CommandError(f'--link {yamb_id}:{game_id}: the players or scores do not match.')
             links.append((yamb_game, game))
         for yamb_id in options['record']:
             yamb_game = self.unlinked_yamb_game(yamb_id)

@@ -58,9 +58,28 @@ class SortingOldScoresheetsTests(TestCase):
 
     def test_other_players_or_another_week_dont_count(self):
         yamb_game = make_yamb_game([self.anna])
-        recorded_game_at({self.anna: FULL, self.bram: FULL}, 2)
+        recorded_game_at({self.bram: FULL}, 2)
         recorded_game_at({self.anna: FULL}, 60 * 24 * 7)
+        recorded_game_at({self.anna: FULL, self.bram: FULL}, 60 * 24 * 7)
         self.assertEqual(self.kinds(), {yamb_game.pk: old.NOT_RECORDED})
+
+    def test_sheet_for_one_player_of_a_bigger_recorded_game(self):
+        """Anna's sheet was filled in here, Bram's score was typed in on New game (yamb-010)."""
+        yamb_game = make_yamb_game([self.anna])
+        match = recorded_game_at({self.anna: FULL, self.bram: 610}, 2)
+        finding = old.find_unlinked()[0]
+        self.assertEqual((finding.yamb_game, finding.kind, finding.partial), (yamb_game, old.PART_OF_GAME, [match]))
+
+    def test_bigger_game_with_another_score_doesnt_count(self):
+        yamb_game = make_yamb_game([self.anna])
+        recorded_game_at({self.anna: FULL - 100, self.bram: 610}, 2)
+        self.assertEqual(self.kinds(), {yamb_game.pk: old.NOT_RECORDED})
+
+    def test_recorded_games_of_other_sheets_are_not_suggested(self):
+        """A different score is no match when that game already fits another sheet exactly (yamb-010)."""
+        lost, fits = make_yamb_game([self.anna]), make_yamb_game([self.anna], [500])
+        recorded_game_at({self.anna: 500}, 2)
+        self.assertEqual(self.kinds(), {lost.pk: old.NOT_RECORDED, fits.pk: old.CERTAIN})
 
     def test_one_recorded_game_fitting_two_sheets_is_not_certain(self):
         first, second = make_yamb_game([self.anna]), make_yamb_game([self.anna])
@@ -118,6 +137,38 @@ class CommandTests(TestCase):
         self.assertEqual(old_score.scores.get().score, FULL)  # the sheet's score wins
         self.assertEqual(never.recorded_game.scores.get().player, bram)
         self.assertFalse(Game.objects.filter(pk=duplicate.pk).exists())
+
+    def test_recorded_by_hand_keeps_the_date_it_was_played(self):
+        never = make_yamb_game([self.anna])
+        played = timezone.now() - timedelta(days=200)
+        YambGame.objects.filter(pk=never.pk).update(created_at=played)
+
+        run('--apply', '--record', str(never.pk))
+
+        self.assertEqual(Game.objects.get().played_at, played)
+
+    def test_link_to_a_bigger_game_keeps_every_score(self):
+        bram = make_player('Bram')
+        yamb_game = make_yamb_game([self.anna])
+        game = recorded_game_at({self.anna: FULL, bram: 610}, 2)
+
+        out = run('--apply')
+        yamb_game.refresh_from_db()
+        self.assertIn("covers only some of the players", out)
+        self.assertIsNone(yamb_game.recorded_game)  # only linked when the owner says so
+        with self.assertRaises(CommandError):
+            run('--apply', '--record', str(yamb_game.pk))  # it would count twice
+
+        run('--apply', '--link', f'{yamb_game.pk}:{game.pk}')
+        yamb_game.refresh_from_db()
+        self.assertEqual(yamb_game.recorded_game, game)
+        self.assertEqual(old.scores_of(game), {self.anna.pk: FULL, bram.pk: 610})
+
+    def test_link_to_a_bigger_game_with_another_score_is_refused(self):
+        yamb_game = make_yamb_game([self.anna])
+        game = recorded_game_at({self.anna: FULL - 100, make_player('Bram'): 610}, 2)
+        with self.assertRaises(CommandError):
+            run('--apply', '--link', f'{yamb_game.pk}:{game.pk}')
 
     def test_choices_are_shown_but_not_made_without_apply(self):
         never = make_yamb_game([self.anna])
