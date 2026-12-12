@@ -127,6 +127,7 @@ The scoring bugs, in this order:
 
 ## Done
 
+- [`yamb-010`](done/yamb-010-link-command-dates-and-partial-sheets.md): `link_yamb_scoresheets` keeps the date a game was played, and links sheets that cover only some of a game's players
 - [`yamb-002`](done/yamb-002-submit-from-scoresheet.md): Each scoresheet is linked to its recorded game: one Save records it, editing updates it, deleting asks (also closes [`yamb-004`](done/yamb-004-edit-scoresheet-creates-duplicate-game.md) [`yamb-005`](done/yamb-005-delete-scoresheet-leaves-recorded-game.md), [`yamb-008`](done/yamb-008-edit-sheet-to-player-already-in-game.md) and [`yamb-009`](done/yamb-009-edit-page-total-misses-bonus.md); old sheets: `link_yamb_scoresheets`)
 - [`shared-009`](done/shared-009-demo-data-for-local-testing.md): Demo data for a fresh local database (`load_demo_data`; see `docs/LOCAL_DEMO_DATA.md`)
 - [`shared-010`](done/shared-010-safe-player-names-in-statistics-charts.md): Player names can't break or take over the statistics charts

@@ -19,6 +19,7 @@ AFTER = timedelta(days=1)
 
 CERTAIN = 'certain'              # exactly one recorded game with the same players and scores
 SEVERAL_EXACT = 'several_exact'  # the same scores recorded more than once
+PART_OF_GAME = 'part_of_game'    # recorded with the same scores, plus players without a sheet
 DIFFERENT_SCORE = 'different'    # recorded, but with other scores (probably before an edit)
 NOT_RECORDED = 'not_recorded'    # no recorded game found
 INCOMPLETE = 'incomplete'        # a sheet isn't finished; nothing to record yet
@@ -30,6 +31,7 @@ class Finding:
     kind: str
     exact: list = field(default_factory=list)   # recorded games with the sheet's scores
     others: list = field(default_factory=list)  # same players and time, other scores
+    partial: list = field(default_factory=list)  # the sheet's scores, plus other players
 
 
 def scores_of(game):
@@ -54,9 +56,8 @@ def describe_game(game):
 
 def find_unlinked():
     """One Finding per scoresheet game that isn't linked yet, oldest first."""
-    free_games = defaultdict(list)
-    for game in Game.objects.filter(scoresheet_game__isnull=True).prefetch_related('scores__player'):
-        free_games[frozenset(scores_of(game))].append(game)
+    free_games = [(game, scores_of(game)) for game in
+                  Game.objects.filter(scoresheet_game__isnull=True).prefetch_related('scores__player')]
 
     findings = []
     yamb_games = (YambGame.objects.filter(recorded_game__isnull=True)
@@ -69,25 +70,31 @@ def find_unlinked():
         wanted = {s.player_id: s.final_score for s in sheets}
         start = yamb_game.created_at - BEFORE
         end = max([yamb_game.updated_at] + [s.updated_at for s in sheets]) + AFTER
-        candidates = [g for g in free_games[frozenset(wanted)] if start <= g.played_at <= end]
-        exact = [g for g in candidates if scores_of(g) == wanted]
-        others = [g for g in candidates if g not in exact]
-        if len(exact) == 1:
-            kind = CERTAIN
-        elif exact:
-            kind = SEVERAL_EXACT
-        elif others:
-            kind = DIFFERENT_SCORE
-        else:
-            kind = NOT_RECORDED
-        findings.append(Finding(yamb_game, kind, exact, others))
+        candidates = [(g, scores) for g, scores in free_games if start <= g.played_at <= end]
+        findings.append(Finding(
+            yamb_game, NOT_RECORDED,
+            exact=[g for g, scores in candidates if scores == wanted],
+            others=[g for g, scores in candidates if scores.keys() == wanted.keys() and scores != wanted],
+            partial=[g for g, scores in candidates if scores != wanted and wanted.items() <= scores.items()],
+        ))
 
-    # A recorded game that fits two scoresheet games isn't certain for either.
+    # How many scoresheet games each recorded game fits exactly. One that fits two isn't certain
+    # for either, and one that fits another sheet is no suggestion for this one.
     claims = defaultdict(int)
     for finding in findings:
         for game in finding.exact:
             claims[game.pk] += 1
     for finding in findings:
-        if finding.kind == CERTAIN and claims[finding.exact[0].pk] > 1:
+        if finding.kind == INCOMPLETE:
+            continue
+        finding.others = [g for g in finding.others if not claims[g.pk]]
+        finding.partial = [g for g in finding.partial if not claims[g.pk]]
+        if len(finding.exact) == 1 and claims[finding.exact[0].pk] == 1:
+            finding.kind = CERTAIN
+        elif finding.exact:
             finding.kind = SEVERAL_EXACT
+        elif finding.partial:
+            finding.kind = PART_OF_GAME
+        elif finding.others:
+            finding.kind = DIFFERENT_SCORE
     return findings
