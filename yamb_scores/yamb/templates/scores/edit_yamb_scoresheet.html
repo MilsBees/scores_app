@@ -173,6 +173,9 @@
         const input = e.target;
         const namePrefix = input.name.match(/^(row_\d+|row_[a-z]+)_/)[0];
         recalculateRow(namePrefix);
+        // H and L depend on each other: the bonus, and H must be higher than L
+        if (namePrefix === 'row_h_') recalculateRow('row_l_');
+        if (namePrefix === 'row_l_') recalculateRow('row_h_');
       }
       
       // Recalculate a specific row's total
@@ -193,7 +196,15 @@
         // Check if this is a special row (FH, C, S, P, H, L)
         const rowType = prefix.match(/row_([a-z]+)_/)?.[1] || prefix.match(/row_(\d+)_/)?.[1];
         
-        if (down !== null && up !== null && l !== null && s !== null &&
+        // As on the new-scoresheet page: no total for a row with a wrong value,
+        // and H and L only get one when both rows are filled in
+        const columns = ['down', 'up', 'l', 's'];
+        const isHOrL = rowType === 'h' || rowType === 'l';
+        const valid = (isHOrL ? ['h', 'l'] : [rowType]).every(row =>
+          columns.every(column => !window.yambCellProblem(row, column) &&
+            (!isHOrL || form.querySelector(`[name="row_${row}_${column}"]`).value.trim() !== '')));
+        
+        if (valid && down !== null && up !== null && l !== null && s !== null &&
             !isNaN(down) && !isNaN(up) && !isNaN(l) && !isNaN(s)) {
           
           let total = 0;
@@ -205,8 +216,13 @@
             total = down + up + l + s; // Just sum for S
           } else if (rowType === 'p') {
             total = down + up + l + s; // Just sum for P
-          } else if (rowType === 'h' || rowType === 'l') {
-            total = down + up + l + s; // Just sum for H and L
+          } else if (rowType === 'l') {
+            total = down + up + l + s; // Just sum for L
+          } else if (rowType === 'h') {
+            // Sum, plus 30 for each column where H + L is 50 or more
+            const low = column => parseInt(form.querySelector(`[name="row_l_${column}"]`).value);
+            const bonuses = [down, up, l, s].filter((high, i) => high + low(columns[i]) >= 50).length * 30;
+            total = down + up + l + s + bonuses;
           } else {
             // Regular rows 1-6: (sum - 12) * multiplier
             const multipliers = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50, 6: 60 };

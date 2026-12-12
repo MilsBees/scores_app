@@ -38,6 +38,7 @@
     }
     return '';
   }
+  window.yambCellProblem = problem;  // the page's totals skip rows with a wrong value
 
   function checkRow(row) {
     const tableRow = cell(row, 'down').closest('tr');

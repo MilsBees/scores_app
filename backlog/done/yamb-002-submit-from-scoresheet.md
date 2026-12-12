@@ -35,4 +35,5 @@ Combines three items (owner's choice, 2026-12-11: fix them together and deploy t
 - [x] The edit page fits the screen, on a phone too.
 - [x] A wrong value on the edit page is explained under its row, and again if the server refuses the save.
 - [x] Picking the same player twice on either New game page gives a warning straight away, and can't be saved. (Final scores used to save such a game.)
-- Moved to their own items: [`squash-006`](../to-do/squash-006-one-new-game-button.md) and [`yamb-009`](../to-do/yamb-009-edit-page-total-misses-bonus.md).
+- [x] The final score shown while editing is the one that gets saved ([`yamb-009`](yamb-009-edit-page-total-misses-bonus.md)).
+- Moved to its own item: [`squash-006`](../to-do/squash-006-one-new-game-button.md).
