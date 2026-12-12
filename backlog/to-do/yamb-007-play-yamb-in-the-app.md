@@ -19,5 +19,6 @@
 - [ ] Rolls happen on the server (or are checked there), so a recorded score can be trusted.
 
 ### Notes
+- You start it from Yamb → **New game**, as a third choice next to "Final scores" and "Scoresheet" (owner, 2026-12-12).
 - Stay on PythonAnywhere: no live connections between phones (no websockets), so playing together on separate phones is out of scope for now.
 - Decide when picked: are games played in the app marked as such in the statistics?

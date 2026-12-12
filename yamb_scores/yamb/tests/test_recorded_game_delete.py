@@ -6,7 +6,7 @@ from django.urls import reverse
 from accounts.services.player_games import games_of, remove_player
 from yamb.models import Game, Score, YambGame, YambScoresheet
 
-from .factories import COMPLETE_SHEET_FINAL_SCORE, make_game, make_yamb_game
+from .factories import COMPLETE_SHEET, COMPLETE_SHEET_FINAL_SCORE, make_game, make_yamb_game
 from .test_recorded_game_link import EDITED_FINAL_SCORE, EDITED_SHEET, LinkedGameTestCase, recorded_scores
 
 
@@ -124,3 +124,25 @@ class DetailPageStatusTests(LinkedGameTestCase):
 
     def test_old_unlinked(self):
         self.assertContains(self.detail(make_yamb_game([self.anna])), "from before scoresheets were linked")
+
+
+class DeletingTheUnfinishedSheetTests(LinkedGameTestCase):
+    """The sheets that are left may all be complete: then the game belongs on the leaderboard."""
+
+    def half_filled_game(self):
+        half = {k: v for k, v in COMPLETE_SHEET.items() if not k.startswith("row_p_")}
+        self.new_yamb((self.anna, COMPLETE_SHEET), (self.bram, half))
+        return YambGame.objects.get()
+
+    def test_game_is_recorded_once_only_complete_sheets_are_left(self):
+        yamb_game = self.half_filled_game()
+        self.delete(yamb_game.yamb_scoresheets.get(player=self.bram))
+        yamb_game.refresh_from_db()
+        self.assertIsNotNone(yamb_game.recorded_game)
+        self.assertEqual(recorded_scores(yamb_game.recorded_game), {("Anna", COMPLETE_SHEET_FINAL_SCORE)})
+
+    def test_old_unlinked_game_is_still_never_recorded_by_itself(self):
+        yamb_game = self.half_filled_game()
+        YambGame.objects.update(auto_record=False)
+        self.delete(yamb_game.yamb_scoresheets.get(player=self.bram))
+        self.assertEqual(Game.objects.count(), 0)

@@ -1,7 +1,8 @@
 {% extends "scores/base.html" %}
+{% load static %}
 {% block content %}
-  <h2>New Game</h2>
-  <form method="post" id="game-form">
+  <h2>New game: final scores</h2>
+  <form method="post" id="game-form" data-one-per-player>
     {% csrf_token %}
     
     {% if formset.non_form_errors %}
@@ -58,6 +59,7 @@
     <button type="submit" class="btn-success">Save game</button>
   </form>
 
+  <script src="{% static 'yamb/js/one_per_player.js' %}" defer></script>
   <script>
     const form = document.getElementById('game-form');
     const formsetBody = document.getElementById('formset-tbody');

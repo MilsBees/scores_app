@@ -68,7 +68,8 @@ def delete_scoresheet(sheet, remove_recorded_score):
     """Delete one sheet; return True when its scoresheet game went too (it was the last sheet).
 
     With `remove_recorded_score`, the player's score leaves the recorded game as well, and a
-    recorded game left without scores is deleted.
+    recorded game left without scores is deleted. A game that wasn't recorded yet is recorded now
+    if every sheet that's left is complete.
     """
     yamb_game = sheet.game
     game = yamb_game.recorded_game
@@ -81,4 +82,7 @@ def delete_scoresheet(sheet, remove_recorded_score):
     if not yamb_game.yamb_scoresheets.exists():
         yamb_game.delete()
         return True
+    if game is None:
+        # The deleted sheet may have been the only unfinished one: then the game can be recorded now.
+        sync_recorded_game(yamb_game)
     return False

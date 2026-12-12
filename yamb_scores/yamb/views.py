@@ -11,7 +11,7 @@ from statistics import median
 from accounts import player_pages
 from accounts.models import Player
 from .models import Game, Score, YambGame, YambScoresheet
-from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
+from .forms import OnePerPlayerFormSet, GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
 from .services import recorded_games
 from .services.players import recent_yamb_players, yamb_players
 from accounts.player_picker import keep_new_players_only_if_saved, player_choices
@@ -40,6 +40,12 @@ def game_list(request):
     return render(request, 'scores/game_list.html', {'games': games})
 
 @login_required
+def choose_new_game(request):
+    """The one way into a new game: pick how to fill it in (owner review of yamb-002)."""
+    return render(request, 'scores/choose_new_game.html')
+
+
+@login_required
 @keep_new_players_only_if_saved
 def new_game(request):
     # For games played on paper. Scoresheet games are recorded when the sheet is saved
@@ -48,6 +54,7 @@ def new_game(request):
         Game,
         Score,
         form=ScoreForm,
+        formset=OnePerPlayerFormSet,
         fields=('score',),
         extra=0,
         can_delete=True,
