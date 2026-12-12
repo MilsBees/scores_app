@@ -6,9 +6,21 @@
     <p style="color: #666; font-size: 0.9rem;">Game #{{ yamb_game.id }} - Score: {{ scoresheet.final_score|default:"—" }}</p>
     <p style="color: #d32f2f; font-weight: bold;">This action cannot be undone.</p>
   </div>
-  
+
   <form method="post" style="margin-top: 1rem;">
     {% csrf_token %}
+    {% if recorded %}
+      <fieldset class="card">
+        <legend><strong>This game is on the leaderboard. What should happen to the score there?</strong></legend>
+        {% if choice_missing %}
+          <p role="alert" style="color: #d32f2f; font-weight: bold;">Choose what happens to the score on the leaderboard.</p>
+        {% endif %}
+        <p><label><input type="radio" name="recorded_score" value="remove" required>
+          Also remove {{ scoresheet.player.name }}'s score ({{ recorded_score.score }}) from the leaderboard</label></p>
+        <p><label><input type="radio" name="recorded_score" value="keep" required>
+          Keep the score on the leaderboard (only the scoresheet is deleted)</label></p>
+      </fieldset>
+    {% endif %}
     <button type="submit" class="btn-danger">Delete scoresheet</button>
     <a href="{% url 'scores:yamb_detail' yamb_game.id %}" class="btn-secondary" style="margin-left: 0.5rem;">Cancel</a>
   </form>

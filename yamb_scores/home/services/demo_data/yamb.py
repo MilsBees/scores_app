@@ -42,6 +42,7 @@ def _quick_game(when, scores):
     game = Game.objects.create(notes='Demo data')
     Game.objects.filter(pk=game.pk).update(played_at=when)
     Score.objects.bulk_create([Score(game=game, player=p, score=s) for p, s in scores])
+    return game
 
 
 def create_yamb_games(rng, people):
@@ -51,13 +52,14 @@ def create_yamb_games(rng, people):
         when = moment(day, rng.randint(19, 21), rng.choice([0, 15, 30, 45]))
         names = rng.sample(YAMB_PLAYERS, rng.randint(2, 4))
         sheets = [(people[n], scoresheet_values(rng, SKILL[n])) for n in names]
+        # Every game is on the leaderboard; half of them also have a scoresheet, linked to it the
+        # way the app saves one since yamb-002.
+        recorded = _quick_game(when, [(p, values['final_score']) for p, values in sheets])
         if day in sheet_days:
-            game = YambGame.objects.create()
+            game = YambGame.objects.create(recorded_game=recorded, auto_record=True)
             YambGame.objects.filter(pk=game.pk).update(created_at=when, updated_at=when)
             YambScoresheet.objects.bulk_create(
                 [YambScoresheet(game=game, player=p, **values) for p, values in sheets]
             )
             YambScoresheet.objects.filter(game=game).update(created_at=when, updated_at=when)
-        # A scoresheet game is saved as a quick game too, just like the real "Save scores" step.
-        _quick_game(when, [(p, values['final_score']) for p, values in sheets])
     return {'yamb_games': len(days), 'yamb_scoresheets': len(sheet_days)}

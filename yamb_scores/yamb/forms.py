@@ -1,5 +1,5 @@
 from django import forms
-from django.forms import inlineformset_factory
+from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.core.exceptions import ValidationError
 from accounts.player_picker import PlayerPickerField, PlayerPickerMixin, PlayerPickerSelect
 
@@ -21,6 +21,25 @@ class FriendlyErrorMixin:
                         )
                         break
         super().add_error(field, error)
+
+
+class OnePerPlayerFormSet(BaseInlineFormSet):
+    """A player can be in a game only once."""
+
+    def clean(self):
+        # Checked before Django's own check, whose message ("duplicate data for player") helps nobody.
+        seen = set()
+        for form in self.forms:
+            if self._should_delete_form(form):
+                continue
+            player = form.cleaned_data.get('player')
+            if player and player.pk in seen:
+                raise ValidationError(
+                    f'{player.name} is in this game twice. Pick a different player, or remove one of the two.'
+                )
+            if player:
+                seen.add(player.pk)
+        super().clean()
 
 
 class GameForm(forms.ModelForm):
@@ -70,6 +89,7 @@ ScoreFormSet = inlineformset_factory(
     Game,
     Score,
     form=ScoreForm,
+    formset=OnePerPlayerFormSet,
     fields=('score',),
     extra=1,
     can_delete=True,
@@ -125,6 +145,24 @@ class YambScoresheetForm(PlayerPickerMixin, FriendlyErrorMixin, forms.ModelForm)
             'final_score': forms.TextInput(attrs={'class': 'score-input', 'readonly': 'readonly'}),
         }
     
+    def explained_errors(self):
+        """(where, what's wrong) for every error, e.g. ("Row S, ↑ column", "Row S values must be ...")."""
+        columns = {'down': '↓ column', 'up': '↑ column', 'l': 'L column', 's': 'S column', 'total': 'total'}
+        explained = []
+        for name, errors in self.errors.items():
+            where = ''
+            if name.startswith('row_'):
+                _, row, column = name.split('_')
+                where = f'Row {row.upper()}, {columns[column]}'
+            elif name in self.fields:
+                where = self.fields[name].label
+            explained += [(where, error) for error in errors]
+        return explained
+
+    def chosen_player_name(self):
+        player = getattr(self, 'cleaned_data', {}).get('player')
+        return player.name if player else ''
+
     def calculate_row_1_total(self, row_1_down, row_1_up, row_1_l, row_1_s):
         """
         Calculate the total for Row 1 based on the sum of the four dice columns.
@@ -545,6 +583,7 @@ YambScoresheetFormSet = inlineformset_factory(
     YambGame,
     YambScoresheet,
     form=YambScoresheetForm,
+    formset=OnePerPlayerFormSet,
     extra=0,
     can_delete=True,
     min_num=1,

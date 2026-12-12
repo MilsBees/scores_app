@@ -1,6 +1,6 @@
 # Editing a Yamb scoresheet records the game a second time
 
-**Epic:** Score entry and correct numbers · **First step of that epic**
+**Epic:** Score entry and correct numbers · merged into [`yamb-002`](yamb-002-submit-from-scoresheet.md) (owner's choice, 2026-12-11)
 
 ### Who
 - Yamb players who correct a scoresheet after the game was recorded
@@ -15,10 +15,10 @@
 - Duplicate games distort the leaderboard, averages and statistics.
 
 ### Acceptance Criteria
-- [ ] Editing and saving a scoresheet never creates an extra recorded game.
-- [ ] If the scoresheet's game was already recorded, its recorded scores are updated to match the edit (or the user is clearly told what happens).
-- [ ] A test reproduces the duplicate first, then passes.
-- [ ] Decide what to do with duplicates already in the database (list them for the owner; no automatic deletion).
+- [x] Editing and saving a scoresheet never creates an extra recorded game.
+- [x] If the scoresheet's game was already recorded, its recorded scores are updated to match the edit (or the user is clearly told what happens).
+- [x] A test reproduces the duplicate first, then passes.
+- [x] Decide what to do with duplicates already in the database (list them for the owner; no automatic deletion).
 
 ### Notes
 - **Reminder for the owner:** you plan a big overhaul of the app and how scores are entered once the accounts work (shared-004) is done ([`shared-008`](shared-008-score-entry-overhaul.md)). When this item comes up, ask whether to fix it on its own first or fold it into that overhaul.

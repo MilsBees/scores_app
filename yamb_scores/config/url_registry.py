@@ -39,6 +39,7 @@ READ_URLS = {
 
 WRITE_URLS = {
     # Yamb
+    "scores:choose_new_game",  # changes nothing itself, but only leads to pages that do
     "scores:new_game",
     "scores:new_player",
     "scores:edit_player",

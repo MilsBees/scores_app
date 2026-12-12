@@ -20,10 +20,10 @@ The work is grouped into **epics**: one per area of the app, listed in the agree
 
 | Epic | What it's about | Open items | First step |
 |---|---|---|---|
-| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 7 | `yamb-004` duplicate game on edit (**now**) |
+| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 4 | `sjoelen-002` blank rounds (**now**) |
 | [Accounts and players](#accounts-and-players) | Finish the shared player list and let people get their own login | 3 | `shared-004b` PR 4 (next) |
 | [Security](#security) | A full audit, then fix what it finds; who may change what | 4 | `shared-015` security audit |
-| [Look and feel (UX/UI)](#look-and-feel-uxui) | Clear routes through the app and a modern look | 3 | `shared-016` review how people move through the app |
+| [Look and feel (UX/UI)](#look-and-feel-uxui) | Clear routes through the app and a modern look | 4 | `shared-016` review how people move through the app |
 | [Mobile](#mobile) | Every page works well on a phone | 1 | `shared-018` step 1: home page fits a phone |
 | [Performance](#performance) | Faster pages, starting with statistics | 2 | `shared-019` measure every page |
 | [Statistics](#statistics) | More interactive, consistent statistics | 2 | `shared-020` step 1: what should the pages answer? |
@@ -49,11 +49,11 @@ The work is grouped into **epics**: one per area of the app, listed in the agree
 
 The scoring bugs, in this order:
 
-1. [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (and list the duplicates already in the database)
-2. [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
-3. [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A deleted extra row can block saving a game (scores that never get saved)
-4. [`squash-004`](to-do/squash-004-second-session-same-date.md): A second Squash session on the same day can't be entered
-5. [`yamb-002`](to-do/yamb-002-submit-from-scoresheet.md) + [`yamb-005`](to-do/yamb-005-delete-scoresheet-leaves-recorded-game.md): Link the scoresheet to its recorded game, so games aren't forgotten and deleted sheets don't keep counting
+1. [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
+2. [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A deleted extra row can block saving a game (scores that never get saved)
+3. [`squash-004`](to-do/squash-004-second-session-same-date.md): A second Squash session on the same day can't be entered
+
+`yamb-002` (with yamb-004, yamb-005, yamb-008 and yamb-009) is done: scoresheets and recorded games are linked.
 
 `shared-004b` PR 4 (removing the old player tables) is next after these. PRs 1–3 are merged.
 
@@ -61,12 +61,9 @@ The scoring bugs, in this order:
 
 ### Score entry and correct numbers
 
-- [`yamb-004`](to-do/yamb-004-edit-scoresheet-creates-duplicate-game.md): Editing a scoresheet records the game a second time (small fix on its own first)
 - [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A row added with "+ Add" and then deleted can block saving
 - [`sjoelen-002`](to-do/sjoelen-002-blank-rounds-in-leaderboard.md): Blank rounds give inconsistent leaderboard numbers
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one Squash session on the same day
-- [`yamb-002`](to-do/yamb-002-submit-from-scoresheet.md): Submit a game straight from the scoresheet (builds the scoresheet ↔ recorded game link)
-- [`yamb-005`](to-do/yamb-005-delete-scoresheet-leaves-recorded-game.md): Deleting a scoresheet leaves its recorded game behind (with yamb-002)
 - [`shared-008`](to-do/shared-008-score-entry-overhaul.md): The bigger overhaul of score entry (scope still to agree; **remind the owner** when the accounts work is done)
 
 ### Accounts and players
@@ -86,6 +83,7 @@ The scoring bugs, in this order:
 
 - [`shared-016`](to-do/shared-016-user-journeys-and-navigation.md): Review how people move through the app (includes pages you can only reach by typing the URL)
 - [`yamb-006`](to-do/yamb-006-dashboard-reads-other-data.md): The Yamb dashboard: keep it (linked, same numbers as the leaderboard) or remove it
+- [`squash-006`](to-do/squash-006-one-new-game-button.md): One "New" button for Squash instead of New match and New session (as Yamb has since yamb-002)
 - [`shared-017`](to-do/shared-017-modern-look.md): Give the app a modern look (after shared-016; no build step)
 
 ### Mobile
@@ -129,6 +127,7 @@ The scoring bugs, in this order:
 
 ## Done
 
+- [`yamb-002`](done/yamb-002-submit-from-scoresheet.md): Each scoresheet is linked to its recorded game: one Save records it, editing updates it, deleting asks (also closes [`yamb-004`](done/yamb-004-edit-scoresheet-creates-duplicate-game.md) [`yamb-005`](done/yamb-005-delete-scoresheet-leaves-recorded-game.md), [`yamb-008`](done/yamb-008-edit-sheet-to-player-already-in-game.md) and [`yamb-009`](done/yamb-009-edit-page-total-misses-bonus.md); old sheets: `link_yamb_scoresheets`)
 - [`shared-009`](done/shared-009-demo-data-for-local-testing.md): Demo data for a fresh local database (`load_demo_data`; see `docs/LOCAL_DEMO_DATA.md`)
 - [`shared-010`](done/shared-010-safe-player-names-in-statistics-charts.md): Player names can't break or take over the statistics charts
 - [`yamb-003`](done/yamb-003-investigate-game-vs-scoresheet-model-overlap.md): Yamb Game vs Scoresheet investigation (report: [`docs/yamb-game-vs-scoresheet.md`](../docs/yamb-game-vs-scoresheet.md))

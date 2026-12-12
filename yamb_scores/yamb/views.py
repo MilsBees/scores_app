@@ -1,4 +1,6 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Sum, Avg, Max, Count, Min, Q
 from django.db import models
@@ -9,9 +11,23 @@ from statistics import median
 from accounts import player_pages
 from accounts.models import Player
 from .models import Game, Score, YambGame, YambScoresheet
-from .forms import GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
+from .forms import OnePerPlayerFormSet, GameForm, ScoreFormSet, YambGameForm, YambScoresheetFormSet, YambScoresheetForm, ScoreForm
+from .services import recorded_games
 from .services.players import recent_yamb_players, yamb_players
 from accounts.player_picker import keep_new_players_only_if_saved, player_choices
+
+# What the user sees after saving a scoresheet (yamb-002).
+SAVED_MESSAGES = {
+    recorded_games.RECORDED: 'Saved. The game is on the leaderboard.',
+    recorded_games.UPDATED: 'Saved. The leaderboard has been updated.',
+    recorded_games.UNCHANGED: 'Saved.',
+    recorded_games.INCOMPLETE: 'Saved. The game goes on the leaderboard once every sheet is complete.',
+    recorded_games.NOT_LINKED: (
+        "Saved. This scoresheet is from before scoresheets were linked to the leaderboard, "
+        "so the leaderboard wasn't changed. Ask Milan to check it."
+    ),
+}
+
 
 def index(request):
     return render(request, 'scores/index.html')
@@ -24,35 +40,23 @@ def game_list(request):
     return render(request, 'scores/game_list.html', {'games': games})
 
 @login_required
+def choose_new_game(request):
+    """The one way into a new game: pick how to fill it in (owner review of yamb-002)."""
+    return render(request, 'scores/choose_new_game.html')
+
+
+@login_required
 @keep_new_players_only_if_saved
 def new_game(request):
-    # Check if we're coming from yamb_form with pre-populated data
-    yamb_game_id = request.GET.get('yamb_game_id')
-    initial_players = []
-    
-    if yamb_game_id:
-        try:
-            yamb_game = YambGame.objects.get(id=yamb_game_id)
-            initial_players = [
-                {'player': s.player, 'score': s.final_score}
-                for s in yamb_game.yamb_scoresheets.all()
-                if s.final_score is not None
-            ]
-        except YambGame.DoesNotExist:
-            pass
-    
-    # Calculate how many extra forms we need
-    # If coming from yamb: extra = len(players) - 1 (since there's a base form)
-    # If normal new game: extra = 0 (just show the default single form)
-    extra_forms = len(initial_players) - 1 if initial_players else 0
-    
-    # Create formset class with the correct number of extra forms
+    # For games played on paper. Scoresheet games are recorded when the sheet is saved
+    # (yamb-002), so this page no longer pre-fills from a scoresheet.
     DynamicScoreFormSet = inlineformset_factory(
         Game,
         Score,
         form=ScoreForm,
+        formset=OnePerPlayerFormSet,
         fields=('score',),
-        extra=extra_forms,
+        extra=0,
         can_delete=True,
         min_num=1,
         validate_min=True,
@@ -71,12 +75,6 @@ def new_game(request):
     else:
         form = GameForm()
         formset = DynamicScoreFormSet(instance=Game(), form_kwargs=picker)
-        
-        # Pre-populate formset if coming from yamb
-        if initial_players:
-            for i, player_data in enumerate(initial_players):
-                if i < len(formset.forms):
-                    formset.forms[i].initial = player_data
     
     return render(request, 'scores/game_form.html', {'form': form, 'formset': formset})
 
@@ -165,11 +163,15 @@ def new_yamb(request):
         game = YambGame()
         formset = YambScoresheetFormSet(request.POST, instance=game, form_kwargs=picker)
         if form.is_valid() and formset.is_valid():
-            game = form.save()
-            formset.instance = game
-            formset.save()
-            # Redirect to new_game with yamb_game_id to pre-populate
-            return redirect(f"{reverse('scores:new_game')}?yamb_game_id={game.id}")
+            with transaction.atomic():
+                game = form.save(commit=False)
+                game.auto_record = True
+                game.save()
+                formset.instance = game
+                formset.save()
+                status = recorded_games.sync_recorded_game(game)
+            messages.success(request, SAVED_MESSAGES[status])
+            return redirect(reverse('scores:yamb_detail', args=[game.id]))
     else:
         form = YambGameForm()
         formset = YambScoresheetFormSet(instance=YambGame(), form_kwargs=picker)
@@ -209,10 +211,25 @@ def edit_yamb_scoresheet(request, game_pk, scoresheet_pk):
     players = player_choices(request.user, recent_yamb_players())
     if request.method == 'POST':
         form = YambScoresheetForm(request.POST, instance=scoresheet, players=players)
+        previous_player_id = scoresheet.player_id
         if form.is_valid():
-            form.save()
-            # Redirect to new_game with yamb_game_id to pre-populate
-            return redirect(f"{reverse('scores:new_game')}?yamb_game_id={yamb_game.id}")
+            # One sheet per player per game; the form can't check this itself (yamb-008).
+            player = form.cleaned_data.get('player')
+            if player and yamb_game.yamb_scoresheets.exclude(pk=scoresheet.pk).filter(player=player).exists():
+                form.add_error(None, f'{player.name} already has a sheet in this game.')
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                was_recorded = yamb_game.recorded_game_id is not None
+                status = recorded_games.sync_recorded_game(yamb_game, replaced_player_id=previous_player_id)
+            if status == recorded_games.RECORDED:
+                text = 'Saved. The game is now on the leaderboard.'
+            elif status == recorded_games.INCOMPLETE and was_recorded:
+                text = "Saved. The leaderboard wasn't changed, because a sheet in this game isn't complete."
+            else:
+                text = SAVED_MESSAGES[status]
+            messages.success(request, text)
+            return redirect(reverse('scores:yamb_detail', args=[yamb_game.id]))
     else:
         form = YambScoresheetForm(instance=scoresheet, players=players)
     
@@ -229,19 +246,29 @@ def delete_yamb_scoresheet(request, game_pk, scoresheet_pk):
     yamb_game = get_object_or_404(YambGame, pk=game_pk)
     scoresheet = get_object_or_404(YambScoresheet, pk=scoresheet_pk, game=yamb_game)
     
+    # Only ask when this player actually has a score on the leaderboard for this game.
+    recorded_score = (
+        yamb_game.recorded_game.scores.filter(player_id=scoresheet.player_id).first()
+        if yamb_game.recorded_game_id else None
+    )
+    recorded = recorded_score is not None
+    choice_missing = False
     if request.method == 'POST':
-        scoresheet.delete()
-        
-        # If the game has no more scoresheets, delete the game too
-        if not yamb_game.yamb_scoresheets.exists():
-            yamb_game.delete()
-            return redirect(reverse('scores:yamb_list'))
+        choice = request.POST.get('recorded_score')
+        if recorded and choice not in ('remove', 'keep'):
+            choice_missing = True  # nothing is deleted without this choice (yamb-005)
         else:
+            game_gone = recorded_games.delete_scoresheet(scoresheet, remove_recorded_score=choice == 'remove')
+            if game_gone:
+                return redirect(reverse('scores:yamb_list'))
             return redirect(reverse('scores:yamb_detail', args=[yamb_game.id]))
-    
+
     return render(request, 'scores/confirm_delete_scoresheet.html', {
         'yamb_game': yamb_game,
-        'scoresheet': scoresheet
+        'scoresheet': scoresheet,
+        'recorded': recorded,
+        'recorded_score': recorded_score,
+        'choice_missing': choice_missing,
     })
 
 

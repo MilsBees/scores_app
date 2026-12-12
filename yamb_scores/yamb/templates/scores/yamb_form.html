@@ -1,8 +1,8 @@
 {% extends "scores/base.html" %}
 {% load static %}
 {% block content %}
-  <h2>New Yamb Scoresheet</h2>
-  <form method="post" id="yamb-form">
+  <h2>New game: scoresheet</h2>
+  <form method="post" id="yamb-form" data-one-per-player>
     {% csrf_token %}
     
     {% if formset.non_form_errors %}
@@ -15,11 +15,9 @@
     {% for form in formset.forms %}
       {% if form.errors %}
         <div class="error-message">
-          <strong>Error for {{ form.player.value|default:"player" }}:</strong>
-          {% for field, errors in form.errors.items %}
-            {% for error in errors %}
-              <div>{{ error }}</div>
-            {% endfor %}
+          <strong>Not saved: {% firstof form.chosen_player_name "a scoresheet" %}</strong>
+          {% for where, error in form.explained_errors %}
+            <div>{% if where %}{{ where }}: {% endif %}{{ error }}</div>
           {% endfor %}
         </div>
       {% endif %}
@@ -179,7 +177,7 @@
       <button type="button" id="add-scoresheet" class="btn-primary-action" style="margin-top: 1rem;">+ Add scoresheet</button>
     </div>
     
-    <button type="submit" id="submit-btn" class="btn-success">Save and enter score</button>
+    <button type="submit" id="submit-btn" class="btn-success">Save game</button>
   </form>
   
   <script>
@@ -366,6 +364,7 @@
   </script>
 
   <script src="{% static 'yamb/js/scoresheet.js' %}"></script>
+  <script src="{% static 'yamb/js/one_per_player.js' %}" defer></script>
 
   <style>
     .scoresheet-container {

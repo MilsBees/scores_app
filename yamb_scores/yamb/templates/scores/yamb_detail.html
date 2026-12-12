@@ -2,6 +2,16 @@
 {% block content %}
   <h2>Yamb Game #{{ yamb_game.id }}</h2>
   <p style="font-size: 0.9rem; color: #666;">Created: {{ yamb_game.created_at|date:"Y-m-d H:i" }}</p>
+  <p class="card" role="status">
+    {% if yamb_game.recorded_game_id %}
+      ✔ This game is on the leaderboard.
+    {% elif yamb_game.auto_record %}
+      This game goes on the leaderboard once every sheet is complete.
+    {% else %}
+      This scoresheet is from before scoresheets were linked to the leaderboard, so the app can't tell
+      whether the game is on the leaderboard. Ask Milan to check it.
+    {% endif %}
+  </p>
   
   {% for scoresheet in scoresheets %}
     <h3>{{ scoresheet.player.name }}</h3>

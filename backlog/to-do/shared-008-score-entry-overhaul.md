@@ -10,7 +10,7 @@
 - Scope still to be defined with the owner. This item is a placeholder so it isn't forgotten.
 
 ### Why
-- Score entry is where most problems come from (for example [`yamb-004`](yamb-004-edit-scoresheet-creates-duplicate-game.md) and [`yamb-002`](yamb-002-submit-from-scoresheet.md)).
+- Score entry is where most problems come from (for example [`yamb-004`](../done/yamb-004-edit-scoresheet-creates-duplicate-game.md) and [`yamb-002`](../done/yamb-002-submit-from-scoresheet.md)).
 
 ### Acceptance Criteria
 - [ ] Owner and Claude agree on the goals and split this into smaller items before any code is written.

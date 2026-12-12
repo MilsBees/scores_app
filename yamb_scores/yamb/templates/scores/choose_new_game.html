@@ -1,0 +1,20 @@
+{% extends "scores/base.html" %}
+{% block content %}
+  <h2>New game</h2>
+  <p>How do you want to fill it in?</p>
+
+  <a class="card new-game-choice" href="{% url 'scores:new_game' %}">
+    <strong>Final scores</strong>
+    <span>You kept score on paper. Enter each player's final score.</span>
+  </a>
+  <a class="card new-game-choice" href="{% url 'scores:new_yamb' %}">
+    <strong>Scoresheet</strong>
+    <span>Fill in every box here. The app adds up the scores.</span>
+  </a>
+
+  <style>
+    .new-game-choice { display: block; color: inherit; text-decoration: none; }
+    .new-game-choice:hover, .new-game-choice:focus-visible { border-color: var(--primary-color); }
+    .new-game-choice strong { display: block; margin-bottom: 0.25rem; font-size: 1.15rem; color: var(--primary-color); }
+  </style>
+{% endblock %}
