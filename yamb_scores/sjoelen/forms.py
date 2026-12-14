@@ -35,14 +35,16 @@ class SjoelenScoreForm(PlayerPickerMixin, forms.ModelForm):
         
         # Check if form has any data
         player = cleaned_data.get('player')
-        has_any_score = any(
-            cleaned_data.get(name) is not None for name in ('round_1', 'round_2', 'round_3')
-        )  # 0 is a score too
+        rounds = ('round_1', 'round_2', 'round_3')
+        has_any_score = any(cleaned_data.get(name) is not None for name in rounds)  # 0 is a score too
         
         # Only validate if the form has data
         if has_any_score or player:
             if not player:
                 self.add_error('player', 'Player is required')
+            elif not has_any_score and not any(name in self.errors for name in rounds):
+                # One or two blank rounds is an incomplete game; no rounds at all is a mistake
+                self.add_error(None, f'Fill in at least one round for {player}.')
         
         return cleaned_data
 

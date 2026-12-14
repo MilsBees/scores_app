@@ -119,6 +119,24 @@ class EnterZeroOrBlankTests(TestCase):
         self.assertContains(response, "Player is required")
         self.assertEqual(SjoelenScore.objects.count(), 0)
 
+    def test_player_without_any_round_is_refused(self):
+        response = self.client.post(
+            reverse("sjoelen:new_game"),
+            game_data([(self.anna.pk, "1", "2", "3"), (make_player("Bram").pk, "", "", "")]),
+        )
+        self.assertContains(response, "Fill in at least one round for Bram", count=1)
+        self.assertEqual(SjoelenScore.objects.count(), 0)
+
+    def test_removed_row_without_rounds_does_not_block_saving(self):
+        data = game_data([(self.anna.pk, "1", "2", "3"), (make_player("Bram").pk, "", "", "")])
+        self.client.post(reverse("sjoelen:new_game"), {**data, "scores-1-DELETE": "on"})
+        self.assertEqual(SjoelenScore.objects.get().player, self.anna)
+
+    def test_unreadable_round_only_gets_its_own_message(self):
+        response = self.client.post(reverse("sjoelen:new_game"), game_data([(self.anna.pk, "abc", "", "")]))
+        self.assertContains(response, "Enter a whole number")
+        self.assertNotContains(response, "Fill in at least one round")
+
 
 class AdminFilterTests(TestCase):
     def test_filter_on_incomplete(self):
