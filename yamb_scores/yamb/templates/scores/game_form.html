@@ -43,7 +43,6 @@
               {{ form.score }}
             </td>
             <td>
-              <input type="hidden" name="scores-{{ forloop.counter0 }}-DELETE">
               {% if forloop.counter > 1 %}
                 <button type="button" class="delete-row">Delete</button>
               {% else %}
@@ -82,7 +81,6 @@
         <td><select name="scores-${formCount}-player" data-player-picker required>${playerOptions}</select></td>
         <td><input type="text" name="scores-${formCount}-score" class="score-input" inputmode="numeric"></td>
         <td>
-          <input type="hidden" name="scores-${formCount}-DELETE">
           <button type="button" class="delete-row">Delete</button>
         </td>
       `;
@@ -95,25 +93,12 @@
       newRow.querySelector('.delete-row').addEventListener('click', deleteRow);
     });
 
-    // Delete row
+    // Take the row out of the page: a hidden row's required boxes would silently block saving
+    // (shared-014). Leave TOTAL_FORMS alone: the server skips the missing number, but a lower
+    // total would make it drop the last row.
     function deleteRow(e) {
       e.preventDefault();
-      const row = e.target.closest('tr');
-      const deleteInput = row.querySelector('input[name$="-DELETE"]');
-      
-      if (deleteInput) {
-        deleteInput.value = 'on';
-        row.style.display = 'none';
-      } else {
-        row.remove();
-        updateFormCount();
-      }
-    }
-
-    // Update total form count
-    function updateFormCount() {
-      const rows = formsetBody.querySelectorAll('.formset-row:not([style*="display: none"])');
-      totalFormsInput.value = rows.length;
+      e.target.closest('tr').remove();
     }
 
     // Attach delete handlers to existing rows

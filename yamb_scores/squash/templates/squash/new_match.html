@@ -81,10 +81,8 @@
             <td>{{ set_form.player_2_points }}</td>
             <td>
               {% if forloop.first %}
-                <input type="hidden" name="sets-{{ forloop.counter0 }}-DELETE">
                 —
               {% else %}
-                <input type="hidden" name="sets-{{ forloop.counter0 }}-DELETE">
                 <button type="button" class="delete-row">Delete</button>
               {% endif %}
             </td>
@@ -115,7 +113,6 @@
         <td><input type="number" name="sets-${formCount}-player_1_points" min="0" step="1"></td>
         <td><input type="number" name="sets-${formCount}-player_2_points" min="0" step="1"></td>
         <td>
-          <input type="hidden" name="sets-${formCount}-DELETE">
           <button type="button" class="delete-row">Delete</button>
         </td>
       `;
@@ -128,18 +125,12 @@
       newRow.querySelector('.delete-row').addEventListener('click', deleteRow);
     });
 
-    // Delete row
+    // Take the row out of the page: a hidden row's required boxes would silently block saving
+    // (shared-014). Leave TOTAL_FORMS alone: the server skips the missing number, but a lower
+    // total would make it drop the last row.
     function deleteRow(e) {
       e.preventDefault();
-      const row = e.target.closest('tr');
-      const deleteInput = row.querySelector('input[name$="-DELETE"]');
-      
-      if (deleteInput) {
-        deleteInput.value = 'on';
-        row.style.display = 'none';
-      } else {
-        row.remove();
-      }
+      e.target.closest('tr').remove();
     }
 
     // Attach delete handlers to existing rows
