@@ -1,0 +1,20 @@
+"""Game totals and incomplete games in database queries.
+
+The same rules as SjoelenScore.final_score and SjoelenScore.is_incomplete: a blank round
+counts as 0, and a score with a blank round is incomplete.
+"""
+from django.db.models import F, IntegerField, Q, Value
+from django.db.models.functions import Coalesce
+
+ROUNDS = ('round_1', 'round_2', 'round_3')
+
+INCOMPLETE = Q(round_1__isnull=True) | Q(round_2__isnull=True) | Q(round_3__isnull=True)
+
+
+def final_score_expression(prefix=''):
+    """A game's total; `prefix` is the path to the score, e.g. 'sjoelen_scores__' from a player.
+
+    Without a score at all (a player who never played) the total stays empty instead of 0.
+    """
+    first, *others = (Coalesce(F(f'{prefix}{name}'), Value(0), output_field=IntegerField()) for name in ROUNDS)
+    return sum(others, first)

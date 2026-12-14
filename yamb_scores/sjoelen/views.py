@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.db import transaction
-from django.db.models import Avg, Max, Count, F, ExpressionWrapper, IntegerField, Min
+from django.db.models import Avg, Max, Count
 from datetime import date, timedelta
 from statistics import median
 from accounts import player_pages
@@ -10,6 +10,7 @@ from accounts.models import Player
 from .models import SjoelenGame, SjoelenScore
 from .forms import SjoelenGameForm, SjoelenScoreFormSet
 from .services.players import recent_sjoelen_players, sjoelen_players
+from .services.scores import INCOMPLETE, final_score_expression
 from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 
@@ -97,10 +98,15 @@ def statistics(request):
     import json
     from statistics import stdev
     
-    # Get all scores
-    all_scores_qs = SjoelenScore.objects.all()
+    # Games with a blank round count by default; the tick box leaves them out of the whole page
+    include_incomplete = request.GET.get('include_incomplete') != '0'
+    all_scores_qs = SjoelenScore.objects.select_related('player', 'game')
+    incomplete_games = all_scores_qs.filter(INCOMPLETE).count()
+    if not include_incomplete:
+        all_scores_qs = all_scores_qs.exclude(INCOMPLETE)
+
     all_scores = [s.final_score for s in all_scores_qs]
-    total_games = all_scores_qs.count()  # Each Score = 1 game (player participation)
+    total_games = len(all_scores)  # Each Score = 1 game (player participation)
     avg_score = sum(all_scores) / len(all_scores) if all_scores else 0
     high_score = max(all_scores) if all_scores else None
     low_score = min(all_scores) if all_scores else None
@@ -124,15 +130,13 @@ def statistics(request):
             score_bins[bucket_label] += 1
     
     # Player stats with standard deviation
-    final_score_expr = ExpressionWrapper(
-        F('sjoelen_scores__round_1') + F('sjoelen_scores__round_2') + F('sjoelen_scores__round_3'),
-        output_field=IntegerField()
-    )
+    final_score_expr = final_score_expression('sjoelen_scores__')
     
-    players = Player.objects.annotate(
+    # Filtering on the scores first makes the average and count use only those scores
+    players = Player.objects.filter(sjoelen_scores__in=all_scores_qs).annotate(
         avg_score=Avg(final_score_expr),
         games_played=Count('sjoelen_scores__game', distinct=True),
-    ).filter(games_played__gt=0).order_by('-avg_score')
+    ).order_by('-avg_score')
     
     # Count unique players
     unique_players_count = players.count()
@@ -141,8 +145,7 @@ def statistics(request):
     player_stats = []
     player_box_data = {}
     for player in players:
-        player_scores = player.sjoelen_scores.all()
-        scores_list = [s.final_score for s in player_scores]
+        scores_list = [s.final_score for s in all_scores_qs if s.player_id == player.pk]
         
         if scores_list and len(scores_list) > 1:
             try:
@@ -165,9 +168,8 @@ def statistics(request):
         player_box_data[player.name] = sorted(scores_list)
     
     # Games over time - count scores by date (player participations) for the entire year 2026
-    scores_all = SjoelenScore.objects.all().select_related('game')
     games_by_date_dict = {}
-    for score in scores_all:
+    for score in all_scores_qs:
         date_key = score.game.played_at.strftime('%Y-%m-%d')
         games_by_date_dict[date_key] = games_by_date_dict.get(date_key, 0) + 1
     
@@ -185,7 +187,7 @@ def statistics(request):
     # Calculate extremes for each round with player names
     def get_round_extreme(round_field, find_max=True):
         """Get extreme score and player(s) for a given round field."""
-        scores = SjoelenScore.objects.filter(**{f'{round_field}__isnull': False}).select_related('player')
+        scores = all_scores_qs.filter(**{f'{round_field}__isnull': False})
         if not scores.exists():
             return {'value': None, 'display': None, 'tooltip': None}
         
@@ -216,7 +218,7 @@ def statistics(request):
     def get_any_round_extreme(find_max=True):
         """Get extreme score across all rounds with player(s)."""
         all_round_data = []
-        for score in SjoelenScore.objects.select_related('player'):
+        for score in all_scores_qs:
             if score.round_1 is not None:
                 all_round_data.append((score.round_1, score.player.name))
             if score.round_2 is not None:
@@ -268,6 +270,8 @@ def statistics(request):
 
     context = {
         'total_games': total_games,
+        'incomplete_games': incomplete_games,
+        'include_incomplete': include_incomplete,
         'avg_score': f"{avg_score:.1f}",
         'high_score': high_score,
         'low_score': low_score,
@@ -293,10 +297,7 @@ def leaderboard(request):
         direction = 'desc'
     
     # Calculate final_score as sum of rounds using database expression
-    final_score_expr = ExpressionWrapper(
-        F('sjoelen_scores__round_1') + F('sjoelen_scores__round_2') + F('sjoelen_scores__round_3'),
-        output_field=IntegerField()
-    )
+    final_score_expr = final_score_expression('sjoelen_scores__')
     
     # Annotate players with stats
     players = Player.objects.annotate(

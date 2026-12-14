@@ -52,12 +52,12 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ p.name }}</td>
-        <td>{{ p.best_score|default:"—" }}</td>
+        <td>{{ p.best_score|default_if_none:"—" }}</td>
         <td>
-          {% if p.avg_score %}{{ p.avg_score|floatformat:1 }}{% else %}—{% endif %}
+          {% if p.avg_score is not None %}{{ p.avg_score|floatformat:1 }}{% else %}—{% endif %}
         </td>
         <td>
-          {% if p.median_score %}{{ p.median_score|floatformat:1 }}{% else %}—{% endif %}
+          {% if p.median_score is not None %}{{ p.median_score|floatformat:1 }}{% else %}—{% endif %}
         </td>
         <td>{{ p.games_played }}</td>
       </tr>
@@ -77,7 +77,7 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ score.player.name }}</td>
-        <td>{{ score.final_score }}</td>
+        <td>{{ score.final_score }}{% include "sjoelen/_incomplete_label.html" %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="3">No scores yet.</td></tr>
@@ -95,7 +95,7 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ score.player.name }}</td>
-        <td>{{ score.final_score }}</td>
+        <td>{{ score.final_score }}{% include "sjoelen/_incomplete_label.html" %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="3">No scores yet.</td></tr>

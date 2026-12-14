@@ -28,21 +28,21 @@
             </tr>
             <tr>
               <th>Average score</th>
-              <td>{% if stats.avg_score %}{{ stats.avg_score|floatformat:1 }}{% else %}—{% endif %}</td>
+              <td>{% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:1 }}{% else %}—{% endif %}</td>
             </tr>
             <tr>
               <th>Best score</th>
-              <td>{{ stats.best_score|default:"—" }}</td>
+              <td>{{ stats.best_score|default_if_none:"—" }}</td>
             </tr>
             <tr>
               <th>Worst score</th>
-              <td>{{ stats.worst_score|default:"—" }}</td>
+              <td>{{ stats.worst_score|default_if_none:"—" }}</td>
             </tr>
             <tr>
               <th>Last played</th>
               <td>
                 {% if last_score %}
-                  {{ last_score.game.played_at|date:"Y-m-d" }} — {{ last_score.final_score }}
+                  {{ last_score.game.played_at|date:"Y-m-d" }} — {{ last_score.final_score }}{% include "sjoelen/_incomplete_label.html" with score=last_score %}
                 {% else %}
                   —
                 {% endif %}
@@ -64,7 +64,7 @@
           {% for s in recent_scores %}
             <tr>
               <td>{{ s.game.played_at|date:"Y-m-d" }}</td>
-              <td>{{ s.final_score }}</td>
+              <td>{{ s.final_score }}{% include "sjoelen/_incomplete_label.html" with score=s %}</td>
             </tr>
           {% empty %}
             <tr><td colspan="2">No games yet.</td></tr>
@@ -83,7 +83,7 @@
             {% for s in top_scores %}
               <tr>
                 <td>{{ s.game.played_at|date:"Y-m-d" }}</td>
-                <td>{{ s.final_score }}</td>
+                <td>{{ s.final_score }}{% include "sjoelen/_incomplete_label.html" with score=s %}</td>
               </tr>
             {% empty %}
               <tr><td colspan="2">No games yet.</td></tr>
@@ -102,7 +102,7 @@
             {% for s in low_scores %}
               <tr>
                 <td>{{ s.game.played_at|date:"Y-m-d" }}</td>
-                <td>{{ s.final_score }}</td>
+                <td>{{ s.final_score }}{% include "sjoelen/_incomplete_label.html" with score=s %}</td>
               </tr>
             {% empty %}
               <tr><td colspan="2">No games yet.</td></tr>
