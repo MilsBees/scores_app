@@ -14,7 +14,7 @@ INCOMPLETE = Q(round_1__isnull=True) | Q(round_2__isnull=True) | Q(round_3__isnu
 def final_score_expression(prefix=''):
     """A game's total; `prefix` is the path to the score, e.g. 'sjoelen_scores__' from a player.
 
-    Without a score at all (a player who never played) the total stays empty instead of 0.
+    A player without any score also gets 0, so leave players who never played out of the query.
     """
     first, *others = (Coalesce(F(f'{prefix}{name}'), Value(0), output_field=IntegerField()) for name in ROUNDS)
     return sum(others, first)
