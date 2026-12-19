@@ -51,13 +51,7 @@
     </div>
   </div>
 
-  <!-- Matches Over Time -->
-  <div style="background: white; padding: 1.5rem; border-radius: 4px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-    <h3>Matches Over Time</h3>
-    <div style="position: relative; width: 100%; height: 300px; overflow: hidden;">
-      <canvas id="matches-timeline-chart"></canvas>
-    </div>
-  </div>
+  {% include "includes/games_over_time.html" with chart=games_over_time heading="Matches Over Time" one="match" many="matches" color="rgba(108, 99, 255, 1)" %}
 
   <!-- Player Statistics with Box Plots -->
   {% if set_type_filter %}
@@ -135,7 +129,6 @@
 
   {# Chart data as inert JSON (shared-010): Django escapes <, > and & inside it. #}
   {{ player_performance_data|json_script:"player-performance-data" }}
-  {{ matches_by_date|json_script:"matches-by-date-data" }}
   {% if set_type_filter %}
   {{ player_box_data|json_script:"player-box-data" }}
   {% else %}
@@ -229,93 +222,6 @@
       });
 
       window.playerPerformanceChartInstance = playerPerformanceChart;
-    }
-
-    // Matches Over Time
-    const matchesByDate = readChartData('matches-by-date-data');
-    const dateLabels = Object.keys(matchesByDate).sort();
-    const scatterData = dateLabels
-      .map((date, index) => ({
-        x: index,
-        y: matchesByDate[date]
-      }))
-      .filter(point => point.y > 0);  // Only show points where matches were played
-    const maxMatchCount = scatterData.length > 0 ? Math.max(...scatterData.map(p => p.y)) : 1;
-    
-    const matchesTimelineCanvas = document.getElementById('matches-timeline-chart');
-    let matchesTimelineChart = null;
-    if (matchesTimelineCanvas) {
-      if (window.matchesTimelineChartInstance) {
-        window.matchesTimelineChartInstance.destroy();
-      }
-
-      matchesTimelineChart = new Chart(matchesTimelineCanvas, {
-        type: 'scatter',
-        data: {
-          datasets: [{
-            label: 'Matches Played',
-            data: scatterData,
-            backgroundColor: 'rgba(108, 99, 255, 1)',
-            borderColor: 'rgba(90, 82, 204, 1)',
-            borderWidth: 2,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            showLine: false
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              display: false
-            },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  const xValue = context.raw.x;  // Use actual x value, not dataIndex
-                  const date = dateLabels[xValue];
-                  const count = context.raw.y;
-                  return date + ': ' + count + ' match' + (count !== 1 ? 'es' : '');
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              type: 'linear',
-              position: 'bottom',
-              min: 0,
-              max: dateLabels.length - 1,
-              ticks: {
-                callback: function(value) {
-                  if (value % 30 === 0) {  // Show label every ~30 days
-                    return dateLabels[value];
-                  }
-                  return '';
-                }
-              },
-              title: {
-                display: true,
-                text: 'Date (2026)'
-              }
-            },
-            y: { 
-              beginAtZero: true,
-              max: maxMatchCount + 1,
-              ticks: {
-                stepSize: 1
-              },
-              title: {
-                display: true,
-                text: 'Matches Played'
-              }
-            }
-          }
-        }
-      });
-
-      window.matchesTimelineChartInstance = matchesTimelineChart;
     }
 
     // Player Box Plots
