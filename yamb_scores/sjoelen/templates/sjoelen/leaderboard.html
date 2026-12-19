@@ -2,17 +2,21 @@
 {% block content %}
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
     <h2 style="margin: 0;">Player Leaderboard</h2>
-    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
-      <input type="checkbox" id="show-all-toggle" {% if show_all %}checked{% endif %} style="cursor: pointer;">
-      <span>Show players with &lt;5 games</span>
-    </label>
+    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="show-all-toggle" data-href="{{ toggle_link }}" {% if show_all %}checked{% endif %} style="cursor: pointer;">
+        <span>Show players with &lt;5 games</span>
+      </label>
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="include-incomplete-toggle" data-href="{{ incomplete_toggle_link }}" {% if include_incomplete %}checked{% endif %} style="cursor: pointer;">
+        <span>Include incomplete games (a blank round counts as 0)</span>
+      </label>
+    </div>
   </div>
-  
+
   <script>
-    document.getElementById('show-all-toggle').addEventListener('change', function() {
-      const baseUrl = window.location.pathname + '?sort={{ sort_by }}&dir={{ dir }}';
-      const newUrl = baseUrl + (this.checked ? '&show_all=true' : '&show_all=false');
-      window.location.href = newUrl;
+    document.querySelectorAll('#show-all-toggle, #include-incomplete-toggle').forEach(function(box) {
+      box.addEventListener('change', function() { window.location.href = this.dataset.href; });
     });
   </script>
 
@@ -52,12 +56,12 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ p.name }}</td>
-        <td>{{ p.best_score|default:"—" }}</td>
+        <td>{{ p.best_score|default_if_none:"—" }}</td>
         <td>
-          {% if p.avg_score %}{{ p.avg_score|floatformat:1 }}{% else %}—{% endif %}
+          {% if p.avg_score is not None %}{{ p.avg_score|floatformat:1 }}{% else %}—{% endif %}
         </td>
         <td>
-          {% if p.median_score %}{{ p.median_score|floatformat:1 }}{% else %}—{% endif %}
+          {% if p.median_score is not None %}{{ p.median_score|floatformat:1 }}{% else %}—{% endif %}
         </td>
         <td>{{ p.games_played }}</td>
       </tr>
@@ -77,7 +81,7 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ score.player.name }}</td>
-        <td>{{ score.final_score }}</td>
+        <td>{{ score.final_score }}{% include "sjoelen/_incomplete_label.html" %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="3">No scores yet.</td></tr>
@@ -95,7 +99,7 @@
       <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ score.player.name }}</td>
-        <td>{{ score.final_score }}</td>
+        <td>{{ score.final_score }}{% include "sjoelen/_incomplete_label.html" %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="3">No scores yet.</td></tr>

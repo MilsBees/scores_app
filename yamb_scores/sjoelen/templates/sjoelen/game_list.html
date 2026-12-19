@@ -27,10 +27,10 @@
               {% for score in game.scores.all|dictsort:"final_score" reversed %}
               <tr>
                 <td>{{ score.player.name }}</td>
-                <td>{{ score.round_1|default:"-" }}</td>
-                <td>{{ score.round_2|default:"-" }}</td>
-                <td>{{ score.round_3|default:"-" }}</td>
-                <td><strong>{{ score.final_score }}</strong></td>
+                <td>{{ score.round_1|default_if_none:"-" }}</td>
+                <td>{{ score.round_2|default_if_none:"-" }}</td>
+                <td>{{ score.round_3|default_if_none:"-" }}</td>
+                <td><strong>{{ score.final_score }}</strong>{% include "sjoelen/_incomplete_label.html" %}</td>
               </tr>
               {% endfor %}
             </tbody>

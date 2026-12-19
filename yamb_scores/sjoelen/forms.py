@@ -20,9 +20,9 @@ class SjoelenScoreForm(PlayerPickerMixin, forms.ModelForm):
         model = SjoelenScore
         fields = ['round_1', 'round_2', 'round_3']
         widgets = {
-            'round_1': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'placeholder': '0', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
-            'round_2': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'placeholder': '0', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
-            'round_3': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'placeholder': '0', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
+            'round_1': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
+            'round_2': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
+            'round_3': forms.TextInput(attrs={'class': 'score-input', 'inputmode': 'numeric', 'style': 'width: 100%; padding: 0.25rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem;'}),
         }
 
     def clean(self):
@@ -35,16 +35,16 @@ class SjoelenScoreForm(PlayerPickerMixin, forms.ModelForm):
         
         # Check if form has any data
         player = cleaned_data.get('player')
-        has_any_score = any([
-            cleaned_data.get('round_1'),
-            cleaned_data.get('round_2'),
-            cleaned_data.get('round_3'),
-        ])
+        rounds = ('round_1', 'round_2', 'round_3')
+        has_any_score = any(cleaned_data.get(name) is not None for name in rounds)  # 0 is a score too
         
         # Only validate if the form has data
         if has_any_score or player:
             if not player:
                 self.add_error('player', 'Player is required')
+            elif not has_any_score and not any(name in self.errors for name in rounds):
+                # One or two blank rounds is an incomplete game; no rounds at all is a mistake
+                self.add_error(None, f'Fill in at least one round for {player}.')
         
         return cleaned_data
 

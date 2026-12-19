@@ -65,3 +65,8 @@ class SjoelenScore(models.Model):
         if self.round_3 is not None:
             total += self.round_3
         return total
+
+    @property
+    def is_incomplete(self):
+        """True if a round was left blank (it counts as 0). A round of 0 is a played round."""
+        return None in (self.round_1, self.round_2, self.round_3)

@@ -1,6 +1,4 @@
-"""Sjoelen scoring rules (as currently implemented)."""
-from unittest import expectedFailure
-
+"""Sjoelen scoring rules."""
 from django.test import TestCase
 from django.urls import reverse
 
@@ -31,17 +29,15 @@ class SjoelenLeaderboardUsesSameTotalsTests(TestCase):
         player = next(p for p in response.context["players"] if p.name == "Anna")
         self.assertEqual(player.best_score, best)
 
-    @expectedFailure  # Known bug: sjoelen-002. Remove this marker when it's fixed.
     def test_game_with_blank_round_counts_in_leaderboard_like_everywhere_else(self):
-        # The game form allows leaving a round blank. final_score (used by the top-scores
-        # list and the median) counts it as 0, but the leaderboard's best/average is summed
-        # in SQL, where a blank round makes the whole game total NULL, so it's ignored.
+        # The game form allows leaving a round blank. That round counts as 0 (sjoelen-002), also
+        # in the best/average columns, which are summed in SQL where a blank needs extra care.
         anna = make_player("Anna")
         for day in range(5):
             make_game({anna: (40, 40, 40)}, days_ago=day)
         make_game({anna: (90, None, 90)}, days_ago=9)  # final_score 180
 
-        response = self.client.get(reverse("sjoelen:leaderboard") + "?show_all=true")
+        response = self.client.get(reverse("sjoelen:leaderboard") + "?show_all=true&include_incomplete=1")
 
         player = next(p for p in response.context["players"] if p.name == "Anna")
         self.assertEqual(player.games_played, 6)
