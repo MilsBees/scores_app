@@ -31,13 +31,7 @@
     </div>
   </div>
 
-  <!-- Games Over Time -->
-  <div style="background: white; padding: 1.5rem; border-radius: 4px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-    <h3>Games Over Time</h3>
-    <div style="position: relative; width: 100%; height: 300px; overflow: hidden;">
-      <canvas id="games-timeline-chart"></canvas>
-    </div>
-  </div>
+  {% include "includes/games_over_time.html" with chart=games_over_time heading="Games Over Time" one="game" many="games" color="rgba(40, 167, 69, 1)" %}
 
   <!-- Player Statistics with Box Plots -->
   <div style="background: white; padding: 1.5rem; border-radius: 4px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
@@ -88,7 +82,6 @@
 
   {# Chart data as inert JSON (shared-010): Django escapes <, > and & inside it. #}
   {{ score_bins|json_script:"score-bins-data" }}
-  {{ games_by_date|json_script:"games-by-date-data" }}
   {{ player_box_data|json_script:"player-box-data" }}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
@@ -142,90 +135,6 @@
             beginAtZero: true,
             max: maxBucketValue + 5,
             title: { display: true, text: 'Frequency' } 
-          }
-        }
-      }
-    });
-
-    // Games Timeline
-    const gamesData = readChartData('games-by-date-data');
-    const dateLabels = Object.keys(gamesData).sort();
-    const gamesCounts = dateLabels
-      .map((date, index) => ({
-        x: index,
-        y: gamesData[date]
-      }))
-      .filter(point => point.y > 0);  // Only show points where games were played
-    const maxGameCount = gamesCounts.length > 0 ? Math.max(...gamesCounts.map(p => p.y)) : 1;
-    
-    const gamesTimelineCanvas = document.getElementById('games-timeline-chart');
-    
-    // Destroy existing chart instance on the canvas element if it exists
-    if (gamesTimelineCanvas.chart) {
-      gamesTimelineCanvas.chart.destroy();
-    }
-    
-    gamesTimelineCanvas.chart = new Chart(gamesTimelineCanvas, {
-      type: 'scatter',
-      data: {
-        datasets: [{
-          label: 'Games Played',
-          data: gamesCounts,
-          backgroundColor: 'rgba(40, 167, 69, 1)',
-          borderColor: 'rgba(40, 167, 69, 1)',
-          borderWidth: 2,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          showLine: false
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                const dataIndex = context.dataIndex;
-                const date = dateLabels[dataIndex];
-                const count = gamesData[date];
-                return date + ': ' + count + ' game' + (count !== 1 ? 's' : '');
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            type: 'linear',
-            position: 'bottom',
-            min: 0,
-            max: dateLabels.length - 1,
-            ticks: {
-              callback: function(value) {
-                if (value % 30 === 0) {  // Show label every ~30 days
-                  return dateLabels[value];
-                }
-                return '';
-              }
-            },
-            title: {
-              display: true,
-              text: 'Date (2026)'
-            }
-          },
-          y: { 
-            beginAtZero: true,
-            max: maxGameCount + 1,
-            ticks: {
-              stepSize: 1
-            },
-            title: {
-              display: true,
-              text: 'Games Played'
-            }
           }
         }
       }

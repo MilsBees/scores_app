@@ -5,6 +5,8 @@ from django.db.models import Sum, Count, Q, Case, When, IntegerField, F, Max
 from django.urls import reverse
 from django.http import JsonResponse
 from datetime import datetime, timedelta, date
+from django.utils import timezone
+from home.services.games_over_time import games_over_time
 from accounts import player_pages
 from accounts.models import Player
 from ..models import SquashMatch, SquashSet, SquashSession
@@ -591,22 +593,8 @@ def statistics(request):
                 if player_scores_21:
                     player_box_data_21[player.name] = sorted(player_scores_21)
     
-    # Matches over time - all time
-    matches_by_date_dict = {}
-    for match in all_matches:
-        date_key = match.date_played.strftime('%Y-%m-%d')
-        matches_by_date_dict[date_key] = matches_by_date_dict.get(date_key, 0) + 1
-    
-    # Generate data for all dates (include zeros)
-    start_date = date(2026, 1, 1)
-    end_date = date(2026, 12, 31)
-    current_date = start_date
-    matches_by_date = {}
-    
-    while current_date <= end_date:
-        date_key = current_date.strftime('%Y-%m-%d')
-        matches_by_date[date_key] = matches_by_date_dict.get(date_key, 0)
-        current_date += timedelta(days=1)
+    # Matches over time (shared-021): follows the set type filter
+    games_chart = games_over_time((match.date_played for match in all_matches), timezone.localdate())
     
     # Match extremes - three types: Set Differential, Point Differential in Set, Point Differential in Match
     # Option to include incomplete sets (default: exclude)
@@ -802,7 +790,7 @@ def statistics(request):
         'player_box_data': json.dumps(player_box_data),
         'player_box_data_11': json.dumps(player_box_data_11),
         'player_box_data_21': json.dumps(player_box_data_21),
-        'matches_by_date': json.dumps(matches_by_date),
+        'games_over_time': json.dumps(games_chart),
         'match_extremes': match_extremes,
     }
     

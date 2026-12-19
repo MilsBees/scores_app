@@ -28,3 +28,7 @@
 
 - [ ] All apps show the YTD view
 - [ ] It is possible to filter out outliers with a toggle similar to the leaderboards for Yamb and Sjoelen
+
+### Notes
+
+- Year to date is one of the periods of [`shared-022`](shared-022-time-period-selector.md), which shared-021 prepared. Outliers matter less since the charts count games per week.

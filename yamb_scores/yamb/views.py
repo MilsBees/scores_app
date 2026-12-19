@@ -7,6 +7,8 @@ from django.db import models
 from django.urls import reverse
 from django.forms import inlineformset_factory
 from datetime import date, timedelta
+from django.utils import timezone
+from home.services.games_over_time import games_over_time
 from statistics import median
 from accounts import player_pages
 from accounts.models import Player
@@ -409,23 +411,9 @@ def yamb_statistics(request):
         # Store scores for box plot
         player_box_data[player.name] = sorted(player_scores)
     
-    # Games over time - count scores by date for the entire year 2026
-    scores_all = Score.objects.all().select_related('game')
-    games_by_date_dict = {}
-    for score in scores_all:
-        date_key = score.game.played_at.strftime('%Y-%m-%d')
-        games_by_date_dict[date_key] = games_by_date_dict.get(date_key, 0) + 1
-    
-    # Generate full year 2026 with all dates (including zeros)
-    start_date = date(2026, 1, 1)
-    end_date = date(2026, 12, 31)
-    current_date = start_date
-    games_by_date = {}
-    
-    while current_date <= end_date:
-        date_key = current_date.strftime('%Y-%m-%d')
-        games_by_date[date_key] = games_by_date_dict.get(date_key, 0)
-        current_date += timedelta(days=1)
+    # Games over time: one per game, however many players (shared-021)
+    game_days = (timezone.localdate(played) for played in Game.objects.values_list('played_at', flat=True))
+    games_chart = games_over_time(game_days, timezone.localdate())
     
     # Row extremes - based on Yamb scoresheets (highest/lowest per row)
     scoresheets_yamb = YambScoresheet.objects.filter(final_score__isnull=False)
@@ -506,7 +494,7 @@ def yamb_statistics(request):
         'score_bins': json.dumps(score_bins),
         'player_stats': player_stats,
         'player_box_data': json.dumps(player_box_data),
-        'games_by_date': json.dumps(games_by_date),
+        'games_over_time': json.dumps(games_chart),
         'row_extremes': row_extremes,
     }
     

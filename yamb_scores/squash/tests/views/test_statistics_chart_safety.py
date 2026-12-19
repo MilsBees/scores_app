@@ -23,7 +23,7 @@ class SquashStatisticsChartSafetyTests(TestCase):
     def test_overall_view(self):
         assert_chart_data_is_safe(
             self, self.statistics(),
-            expected_ids=["player-performance-data", "matches-by-date-data",
+            expected_ids=["player-performance-data", "games-over-time-data",
                           "player-box-data-11", "player-box-data-21"],
             name_ids=["player-performance-data", "player-box-data-11", "player-box-data-21"],
             known_name="Milan",
@@ -32,7 +32,7 @@ class SquashStatisticsChartSafetyTests(TestCase):
     def test_overall_view_with_incomplete_sets(self):
         assert_chart_data_is_safe(
             self, self.statistics("?include_incomplete=1"),
-            expected_ids=["player-performance-data", "matches-by-date-data",
+            expected_ids=["player-performance-data", "games-over-time-data",
                           "player-box-data-11", "player-box-data-21"],
             name_ids=["player-performance-data", "player-box-data-11", "player-box-data-21"],
             known_name="Milan",
@@ -43,7 +43,7 @@ class SquashStatisticsChartSafetyTests(TestCase):
             with self.subTest(set_type=set_type):
                 assert_chart_data_is_safe(
                     self, self.statistics(f"?set_type={set_type}"),
-                    expected_ids=["player-performance-data", "matches-by-date-data", "player-box-data"],
+                    expected_ids=["player-performance-data", "games-over-time-data", "player-box-data"],
                     name_ids=["player-performance-data", "player-box-data"], known_name="Milan",
                     # The 21-point view has no table row that names this player.
                     shown_in_table=set_type == "11",

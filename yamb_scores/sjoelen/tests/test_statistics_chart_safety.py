@@ -20,6 +20,6 @@ class SjoelenStatisticsChartSafetyTests(TestCase):
         response = self.client.get(reverse("sjoelen:statistics"))
         assert_chart_data_is_safe(
             self, response,
-            expected_ids=["score-bins-data", "games-by-date-data", "player-box-data"],
+            expected_ids=["score-bins-data", "games-over-time-data", "player-box-data"],
             name_ids=["player-box-data"], known_name="Anna",
         )

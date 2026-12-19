@@ -20,13 +20,13 @@ The work is grouped into **epics**: one per area of the app, listed in the agree
 
 | Epic | What it's about | Open items | First step |
 |---|---|---|---|
-| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 4 | `shared-014` deleted row blocks saving (**now**) |
+| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 3 | `shared-014` deleted row blocks saving (**now**) |
 | [Accounts and players](#accounts-and-players) | Finish the shared player list and let people get their own login | 3 | `shared-004b` PR 4 (next) |
 | [Security](#security) | A full audit, then fix what it finds; who may change what | 4 | `shared-015` security audit |
 | [Look and feel (UX/UI)](#look-and-feel-uxui) | Clear routes through the app and a modern look | 4 | `shared-016` review how people move through the app |
 | [Mobile](#mobile) | Every page works well on a phone | 1 | `shared-018` step 1: home page fits a phone |
 | [Performance](#performance) | Faster pages, starting with statistics | 2 | `shared-019` measure every page |
-| [Statistics](#statistics) | More interactive, consistent statistics | 2 | `shared-020` step 1: what should the pages answer? |
+| [Statistics](#statistics) | More interactive, consistent statistics | 3 | `shared-020` step 1: what should the pages answer? |
 | [Personal dashboard](#personal-dashboard) | One page per player with everything they did | 1 | `shared-005` step 1: a "My games" page |
 | [Play Yamb in the app](#play-yamb-in-the-app) | Play Yamb without real dice | 1 | `yamb-007` step 1: dice roller |
 | [Code quality](#code-quality) | Smaller modules and cleaner code | 2 | `shared-001` finish splitting the Squash views |
@@ -62,7 +62,6 @@ The scoring bugs, in this order:
 
 - [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A row added with "+ Add" and then deleted can block saving
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one Squash session on the same day
-- [`shared-021`](to-do/shared-021-games-over-time-year-and-tooltip.md): The "Games Over Time" charts stop at 31 December 2026 and show wrong dates (**fix before 1 January 2027**)
 - [`shared-008`](to-do/shared-008-score-entry-overhaul.md): The bigger overhaul of score entry (scope still to agree; **remind the owner** when the accounts work is done)
 
 ### Accounts and players
@@ -97,6 +96,7 @@ The scoring bugs, in this order:
 ### Statistics
 
 - [`shared-020`](to-do/shared-020-interactive-statistics.md): Revamp the statistics pages (interactive filters, one style for all games; after Performance)
+- [`shared-022`](to-do/shared-022-time-period-selector.md): Choose the period of the "Games Over Time" charts, like Lichess (prepared by shared-021)
 - [`shared-002`](to-do/shared-002-games-over-time-ytd.md): Year-to-date "games over time" graphs (part of shared-020)
 
 ### Personal dashboard
@@ -126,6 +126,7 @@ The scoring bugs, in this order:
 
 ## Done
 
+- [`shared-021`](done/shared-021-games-over-time-year-and-tooltip.md): The "Games Over Time" charts move along with today (past year, bars per week), count games, and show the right date on hover; ready for a period selector
 - [`sjoelen-002`](done/sjoelen-002-blank-rounds-in-leaderboard.md): A blank Sjoelen round counts as 0 on every page, and the score is labelled Incomplete
 - [`yamb-010`](done/yamb-010-link-command-dates-and-partial-sheets.md): `link_yamb_scoresheets` keeps the date a game was played, and links sheets that cover only some of a game's players
 - [`yamb-002`](done/yamb-002-submit-from-scoresheet.md): Each scoresheet is linked to its recorded game: one Save records it, editing updates it, deleting asks (also closes [`yamb-004`](done/yamb-004-edit-scoresheet-creates-duplicate-game.md) [`yamb-005`](done/yamb-005-delete-scoresheet-leaves-recorded-game.md), [`yamb-008`](done/yamb-008-edit-sheet-to-player-already-in-game.md) and [`yamb-009`](done/yamb-009-edit-page-total-misses-bonus.md); old sheets: `link_yamb_scoresheets`)

@@ -4,6 +4,8 @@ from django.urls import reverse
 from django.db import transaction
 from django.db.models import Avg, Max, Count
 from datetime import date, timedelta
+from django.utils import timezone
+from home.services.games_over_time import games_over_time
 from statistics import median
 from accounts import player_pages
 from accounts.models import Player
@@ -168,22 +170,9 @@ def statistics(request):
         # Store scores for box plot
         player_box_data[player.name] = sorted(scores_list)
     
-    # Games over time - count scores by date (player participations) for the entire year 2026
-    games_by_date_dict = {}
-    for score in all_scores_qs:
-        date_key = score.game.played_at.strftime('%Y-%m-%d')
-        games_by_date_dict[date_key] = games_by_date_dict.get(date_key, 0) + 1
-    
-    # Generate full year 2026 with all dates (including zeros)
-    start_date = date(2026, 1, 1)
-    end_date = date(2026, 12, 31)
-    current_date = start_date
-    games_by_date = {}
-    
-    while current_date <= end_date:
-        date_key = current_date.strftime('%Y-%m-%d')
-        games_by_date[date_key] = games_by_date_dict.get(date_key, 0)
-        current_date += timedelta(days=1)
+    # Games over time: one per game, however many players (shared-021); follows the tick box
+    game_days = {score.game_id: timezone.localdate(score.game.played_at) for score in all_scores_qs}
+    games_chart = games_over_time(game_days.values(), timezone.localdate())
     
     extremes = round_extremes(all_scores_qs)
 
@@ -197,7 +186,7 @@ def statistics(request):
         'unique_players_count': unique_players_count,
         'player_stats': player_stats,
         'score_bins': json.dumps(score_bins),
-        'games_by_date': json.dumps(games_by_date),
+        'games_over_time': json.dumps(games_chart),
         'player_box_data': json.dumps(player_box_data),
         'extremes': extremes,
     }
