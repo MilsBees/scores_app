@@ -65,7 +65,6 @@
               {% if forloop.first %}
                 —
               {% else %}
-                {{ set_form.DELETE }}
                 <button type="button" class="delete-row">Delete</button>
               {% endif %}
             </td>
@@ -106,7 +105,6 @@
         <td><input type="number" name="sets-${formCount}-player_a_points" min="0" step="1" required></td>
         <td><input type="number" name="sets-${formCount}-player_b_points" min="0" step="1" required></td>
         <td>
-          <input type="checkbox" name="sets-${formCount}-DELETE" style="display:none;">
           <button type="button" class="delete-row">Delete</button>
         </td>
       `;
@@ -118,17 +116,12 @@
       newRow.querySelector('.delete-row').addEventListener('click', deleteRow);
     });
 
+    // Take the row out of the page: a hidden row's required boxes would silently block saving
+    // (shared-014). Leave TOTAL_FORMS alone: the server skips the missing number, but a lower
+    // total would make it drop the last row.
     function deleteRow(e) {
       e.preventDefault();
-      const row = e.target.closest('tr');
-      const deleteInput = row.querySelector('input[name$="-DELETE"]');
-
-      if (deleteInput) {
-        deleteInput.checked = true;
-        row.style.display = 'none';
-      } else {
-        row.remove();
-      }
+      e.target.closest('tr').remove();
     }
 
     document.querySelectorAll('.delete-row').forEach(btn => {
