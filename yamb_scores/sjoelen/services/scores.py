@@ -8,7 +8,15 @@ from django.db.models.functions import Coalesce
 
 ROUNDS = ('round_1', 'round_2', 'round_3')
 
-INCOMPLETE = Q(round_1__isnull=True) | Q(round_2__isnull=True) | Q(round_3__isnull=True)
+
+
+def incomplete(prefix=''):
+    """Scores with a blank round; `prefix` is the path to the score, e.g. 'sjoelen_scores__'."""
+    return Q(**{f'{prefix}round_1__isnull': True}) | Q(**{f'{prefix}round_2__isnull': True}) | Q(
+        **{f'{prefix}round_3__isnull': True})
+
+
+INCOMPLETE = incomplete()
 
 
 def final_score_expression(prefix=''):

@@ -39,7 +39,7 @@ class IncompleteGamePagesTests(TestCase):
         return self.client.get(reverse("sjoelen:statistics") + query)
 
     def test_every_page_agrees_on_best_and_average(self):
-        leaderboard = self.client.get(reverse("sjoelen:leaderboard"))
+        leaderboard = self.client.get(reverse("sjoelen:leaderboard") + "?include_incomplete=1")
         on_board = next(p for p in leaderboard.context["players"] if p.name == "Anna")
         player_page = self.client.get(reverse("sjoelen:player_stats") + f"?player={self.anna.pk}").context["stats"]
         stats = next(p for p in self.statistics().context["player_stats"] if p["player"] == self.anna)
@@ -58,7 +58,32 @@ class IncompleteGamePagesTests(TestCase):
 
     def test_leaderboard_labels_top_and_low_scores(self):
         # Seven scores in total, so the incomplete one is in both lists of ten.
-        self.assertContains(self.client.get(reverse("sjoelen:leaderboard")), LABEL, count=2)
+        response = self.client.get(reverse("sjoelen:leaderboard") + "?include_incomplete=1")
+        self.assertContains(response, LABEL, count=2)
+
+    def test_leaderboard_leaves_incomplete_games_out_by_default(self):
+        response = self.client.get(reverse("sjoelen:leaderboard") + "?show_all=true")
+
+        self.assertFalse(response.context["include_incomplete"])
+        anna = next(p for p in response.context["players"] if p.name == "Anna")
+        self.assertEqual((anna.games_played, anna.best_score, anna.avg_score, anna.median_score), (5, 120, 120, 120))
+        self.assertNotContains(response, LABEL)
+        self.assertEqual(len(response.context["top_scores"]), 6)
+
+    def test_leaderboard_needs_five_complete_games(self):
+        # Anna has 5 complete games and 1 incomplete; one complete game less and she drops off.
+        SjoelenScore.objects.filter(player=self.anna, round_2=40).first().delete()
+        names = lambda query: [p.name for p in self.client.get(reverse("sjoelen:leaderboard") + query).context["players"]]
+        self.assertEqual(names(""), [])
+        self.assertEqual(names("?include_incomplete=1"), ["Anna"])
+
+    def test_leaderboard_links_keep_the_tick_box_choice(self):
+        context = self.client.get(reverse("sjoelen:leaderboard") + "?include_incomplete=1&show_all=true").context
+        for link in [*context["sort_links"].values(), context["toggle_link"]]:
+            with self.subTest(link=link):
+                self.assertIn("include_incomplete=1", link)
+        self.assertIn("show_all=true", context["incomplete_toggle_link"])
+        self.assertNotIn("include_incomplete=1", context["incomplete_toggle_link"])
 
     def test_player_page_labels_every_mention(self):
         # Last played, recent games and top 5; five games of 120 fill the bottom 5.
@@ -75,7 +100,7 @@ class IncompleteGamePagesTests(TestCase):
         context = self.statistics("?include_incomplete=0").context
 
         self.assertFalse(context["include_incomplete"])
-        self.assertEqual((context["total_games"], context["incomplete_games"]), (6, 1))
+        self.assertEqual((context["total_games"], context["incomplete_games"]), (6, 0))
         self.assertEqual((context["high_score"], context["low_score"]), (120, 30))
         anna = next(p for p in context["player_stats"] if p["player"] == self.anna)
         self.assertEqual((anna["avg_score"], anna["max"], anna["count"]), (120, 120, 5))
@@ -89,6 +114,35 @@ class IncompleteGamePagesTests(TestCase):
         context = self.statistics("?include_incomplete=0").context
         self.assertNotIn("Cleo", [p["player"].name for p in context["player_stats"]])
         self.assertEqual(context["unique_players_count"], 2)
+
+
+class RoundExtremesTests(TestCase):
+    """A blank round counts as 0, so it is the lowest round while incomplete games are included."""
+
+    @classmethod
+    def setUpTestData(cls):
+        make_game({make_player("Anna"): (40, None, 45), make_player("Bram"): (30, 35, 50)})
+
+    def extremes(self, query=""):
+        return self.client.get(reverse("sjoelen:statistics") + query).context["extremes"]
+
+    def test_blank_round_is_the_lowest_and_labelled(self):
+        extremes = self.extremes()
+        for key in ("round_2", "any_round"):
+            with self.subTest(key=key):
+                lowest = extremes[key]["lowest"]
+                self.assertEqual((lowest["value"], lowest["display"], lowest["incomplete"]), (0, "Anna (0)", True))
+        self.assertEqual(extremes["round_2"]["highest"]["value"], 35)
+        self.assertFalse(extremes["round_1"]["lowest"]["incomplete"])
+
+    def test_page_shows_the_label_in_the_table(self):
+        response = self.client.get(reverse("sjoelen:statistics"))
+        self.assertContains(response, LABEL, count=2)
+
+    def test_left_out_when_unticked(self):
+        extremes = self.extremes("?include_incomplete=0")
+        self.assertEqual(extremes["round_2"]["lowest"]["display"], "Bram (35)")
+        self.assertEqual(extremes["any_round"]["lowest"]["value"], 30)
 
 
 class OnlyIncompleteGamesTests(TestCase):

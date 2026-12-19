@@ -10,7 +10,8 @@ from accounts.models import Player
 from .models import SjoelenGame, SjoelenScore
 from .forms import SjoelenGameForm, SjoelenScoreFormSet
 from .services.players import recent_sjoelen_players, sjoelen_players
-from .services.scores import INCOMPLETE, final_score_expression
+from .services.round_extremes import round_extremes
+from .services.scores import INCOMPLETE, final_score_expression, incomplete
 from accounts.player_picker import keep_new_players_only_if_saved, player_choices
 
 
@@ -101,9 +102,9 @@ def statistics(request):
     # Games with a blank round count by default; the tick box leaves them out of the whole page
     include_incomplete = request.GET.get('include_incomplete') != '0'
     all_scores_qs = SjoelenScore.objects.select_related('player', 'game')
-    incomplete_games = all_scores_qs.filter(INCOMPLETE).count()
     if not include_incomplete:
         all_scores_qs = all_scores_qs.exclude(INCOMPLETE)
+    incomplete_games = all_scores_qs.filter(INCOMPLETE).count()  # 0 when they're left out
 
     all_scores = [s.final_score for s in all_scores_qs]
     total_games = len(all_scores)  # Each Score = 1 game (player participation)
@@ -184,89 +185,7 @@ def statistics(request):
         games_by_date[date_key] = games_by_date_dict.get(date_key, 0)
         current_date += timedelta(days=1)
     
-    # Calculate extremes for each round with player names
-    def get_round_extreme(round_field, find_max=True):
-        """Get extreme score and player(s) for a given round field."""
-        scores = all_scores_qs.filter(**{f'{round_field}__isnull': False})
-        if not scores.exists():
-            return {'value': None, 'display': None, 'tooltip': None}
-        
-        if find_max:
-            extreme_value = scores.order_by(f'-{round_field}').first()
-            extreme_score = getattr(extreme_value, round_field)
-            matching = [s for s in scores if getattr(s, round_field) == extreme_score]
-        else:
-            extreme_value = scores.order_by(round_field).first()
-            extreme_score = getattr(extreme_value, round_field)
-            matching = [s for s in scores if getattr(s, round_field) == extreme_score]
-        
-        # Get unique player names
-        player_names = list(dict.fromkeys([s.player.name for s in matching]))
-        
-        if len(player_names) == 1:
-            display = f"{player_names[0]} ({extreme_score})"
-            tooltip = None
-        elif len(player_names) == 2:
-            display = f"{player_names[0]} & {player_names[1]} ({extreme_score})"
-            tooltip = None
-        else:
-            display = f"Multiple players ({extreme_score})"
-            tooltip = ", ".join(player_names)
-        
-        return {'value': extreme_score, 'display': display, 'tooltip': tooltip}
-    
-    def get_any_round_extreme(find_max=True):
-        """Get extreme score across all rounds with player(s)."""
-        all_round_data = []
-        for score in all_scores_qs:
-            if score.round_1 is not None:
-                all_round_data.append((score.round_1, score.player.name))
-            if score.round_2 is not None:
-                all_round_data.append((score.round_2, score.player.name))
-            if score.round_3 is not None:
-                all_round_data.append((score.round_3, score.player.name))
-        
-        if not all_round_data:
-            return {'value': None, 'display': None, 'tooltip': None}
-        
-        if find_max:
-            extreme_score = max(s[0] for s in all_round_data)
-        else:
-            extreme_score = min(s[0] for s in all_round_data)
-        
-        # Get unique player names with this score
-        player_names = list(dict.fromkeys([s[1] for s in all_round_data if s[0] == extreme_score]))
-        
-        if len(player_names) == 1:
-            display = f"{player_names[0]} ({extreme_score})"
-            tooltip = None
-        elif len(player_names) == 2:
-            display = f"{player_names[0]} & {player_names[1]} ({extreme_score})"
-            tooltip = None
-        else:
-            display = f"Multiple players ({extreme_score})"
-            tooltip = ", ".join(player_names)
-        
-        return {'value': extreme_score, 'display': display, 'tooltip': tooltip}
-    
-    extremes = {
-        'round_1': {
-            'highest': get_round_extreme('round_1', find_max=True),
-            'lowest': get_round_extreme('round_1', find_max=False),
-        },
-        'round_2': {
-            'highest': get_round_extreme('round_2', find_max=True),
-            'lowest': get_round_extreme('round_2', find_max=False),
-        },
-        'round_3': {
-            'highest': get_round_extreme('round_3', find_max=True),
-            'lowest': get_round_extreme('round_3', find_max=False),
-        },
-        'any_round': {
-            'highest': get_any_round_extreme(find_max=True),
-            'lowest': get_any_round_extreme(find_max=False),
-        }
-    }
+    extremes = round_extremes(all_scores_qs)
 
     context = {
         'total_games': total_games,
@@ -290,6 +209,8 @@ def leaderboard(request):
     sort_by = request.GET.get('sort', 'avg')
     direction = request.GET.get('dir', 'desc')
     show_all = request.GET.get('show_all', 'false') == 'true'
+    # Games with a blank round are left out unless the tick box asks for them (owner, 2026-12-19)
+    include_incomplete = request.GET.get('include_incomplete') == '1'
     
     if sort_by not in {'best', 'avg', 'games', 'median'}:
         sort_by = 'avg'
@@ -300,10 +221,11 @@ def leaderboard(request):
     final_score_expr = final_score_expression('sjoelen_scores__')
     
     # Annotate players with stats
+    counted = None if include_incomplete else ~incomplete('sjoelen_scores__')
     players = Player.objects.annotate(
-        avg_score=Avg(final_score_expr),
-        best_score=Max(final_score_expr),
-        games_played=Count('sjoelen_scores__game', distinct=True),
+        avg_score=Avg(final_score_expr, filter=counted),
+        best_score=Max(final_score_expr, filter=counted),
+        games_played=Count('sjoelen_scores__game', distinct=True, filter=counted),
     )
     
     # Filter out players with fewer than 5 games unless show_all is True
@@ -313,7 +235,7 @@ def leaderboard(request):
     # Calculate median for each player and add to the queryset
     player_list = []
     for player in players:
-        scores = [s.final_score for s in player.sjoelen_scores.all()]
+        scores = [s.final_score for s in player.sjoelen_scores.all() if include_incomplete or not s.is_incomplete]
         if scores:
             player.median_score = median(scores)
         else:
@@ -332,7 +254,9 @@ def leaderboard(request):
     
     # Get top 10 highest individual game scores
     # Calculate final scores and sort in Python
-    all_scores = SjoelenScore.objects.select_related('player').all()
+    all_scores = SjoelenScore.objects.select_related('player')
+    if not include_incomplete:
+        all_scores = all_scores.exclude(INCOMPLETE)
     all_scores_with_final = [(score, score.final_score) for score in all_scores]
     top_scores = sorted(all_scores_with_final, key=lambda x: x[1], reverse=True)[:10]
     top_scores = [score[0] for score in top_scores]  # Extract just the score objects
@@ -343,6 +267,8 @@ def leaderboard(request):
     
     # Build sort links with show_all parameter preserved
     show_all_param = '&show_all=true' if show_all else ''
+    incomplete_param = '&include_incomplete=1' if include_incomplete else ''
+    keep = show_all_param + incomplete_param
     
     context = {
         'players': player_list,
@@ -351,13 +277,18 @@ def leaderboard(request):
         'sort_by': sort_by,
         'dir': direction,
         'show_all': show_all,
+        'include_incomplete': include_incomplete,
         'sort_links': {
-            'best': f"sort=best&dir={'asc' if (sort_by == 'best' and direction == 'desc') else 'desc'}{show_all_param}",
-            'avg': f"sort=avg&dir={'asc' if (sort_by == 'avg' and direction == 'desc') else 'desc'}{show_all_param}",
-            'median': f"sort=median&dir={'asc' if (sort_by == 'median' and direction == 'desc') else 'desc'}{show_all_param}",
-            'games': f"sort=games&dir={'asc' if (sort_by == 'games' and direction == 'desc') else 'desc'}{show_all_param}",
+            'best': f"sort=best&dir={'asc' if (sort_by == 'best' and direction == 'desc') else 'desc'}{keep}",
+            'avg': f"sort=avg&dir={'asc' if (sort_by == 'avg' and direction == 'desc') else 'desc'}{keep}",
+            'median': f"sort=median&dir={'asc' if (sort_by == 'median' and direction == 'desc') else 'desc'}{keep}",
+            'games': f"sort=games&dir={'asc' if (sort_by == 'games' and direction == 'desc') else 'desc'}{keep}",
         },
-        'toggle_link': f"?sort={sort_by}&dir={direction}&show_all={'false' if show_all else 'true'}",
+        'toggle_link': f"?sort={sort_by}&dir={direction}&show_all={'false' if show_all else 'true'}{incomplete_param}",
+        'incomplete_toggle_link': (
+            f"?sort={sort_by}&dir={direction}{show_all_param}"
+            f"{'' if include_incomplete else '&include_incomplete=1'}"
+        ),
     }
     return render(request, 'sjoelen/leaderboard.html', context)
 

@@ -37,7 +37,7 @@ class SjoelenLeaderboardUsesSameTotalsTests(TestCase):
             make_game({anna: (40, 40, 40)}, days_ago=day)
         make_game({anna: (90, None, 90)}, days_ago=9)  # final_score 180
 
-        response = self.client.get(reverse("sjoelen:leaderboard") + "?show_all=true")
+        response = self.client.get(reverse("sjoelen:leaderboard") + "?show_all=true&include_incomplete=1")
 
         player = next(p for p in response.context["players"] if p.name == "Anna")
         self.assertEqual(player.games_played, 6)

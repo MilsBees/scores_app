@@ -2,17 +2,21 @@
 {% block content %}
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
     <h2 style="margin: 0;">Player Leaderboard</h2>
-    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
-      <input type="checkbox" id="show-all-toggle" {% if show_all %}checked{% endif %} style="cursor: pointer;">
-      <span>Show players with &lt;5 games</span>
-    </label>
+    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="show-all-toggle" data-href="{{ toggle_link }}" {% if show_all %}checked{% endif %} style="cursor: pointer;">
+        <span>Show players with &lt;5 games</span>
+      </label>
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; margin: 0; cursor: pointer;">
+        <input type="checkbox" id="include-incomplete-toggle" data-href="{{ incomplete_toggle_link }}" {% if include_incomplete %}checked{% endif %} style="cursor: pointer;">
+        <span>Include incomplete games (a blank round counts as 0)</span>
+      </label>
+    </div>
   </div>
-  
+
   <script>
-    document.getElementById('show-all-toggle').addEventListener('change', function() {
-      const baseUrl = window.location.pathname + '?sort={{ sort_by }}&dir={{ dir }}';
-      const newUrl = baseUrl + (this.checked ? '&show_all=true' : '&show_all=false');
-      window.location.href = newUrl;
+    document.querySelectorAll('#show-all-toggle, #include-incomplete-toggle').forEach(function(box) {
+      box.addEventListener('change', function() { window.location.href = this.dataset.href; });
     });
   </script>
 
