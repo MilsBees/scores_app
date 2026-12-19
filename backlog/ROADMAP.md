@@ -20,7 +20,7 @@ The work is grouped into **epics**: one per area of the app, listed in the agree
 
 | Epic | What it's about | Open items | First step |
 |---|---|---|---|
-| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 4 | `shared-014` deleted row blocks saving (**now**) |
+| [Score entry and correct numbers](#score-entry-and-correct-numbers) | Entering scores without traps; every page agrees on the numbers | 3 | `squash-004` second session on one day (**now**) |
 | [Accounts and players](#accounts-and-players) | Finish the shared player list and let people get their own login | 3 | `shared-004b` PR 4 (next) |
 | [Security](#security) | A full audit, then fix what it finds; who may change what | 4 | `shared-015` security audit |
 | [Look and feel (UX/UI)](#look-and-feel-uxui) | Clear routes through the app and a modern look | 4 | `shared-016` review how people move through the app |
@@ -47,10 +47,9 @@ The work is grouped into **epics**: one per area of the app, listed in the agree
 
 ## Now
 
-The scoring bugs, in this order:
+The last of the scoring bugs:
 
-1. [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A deleted extra row can block saving a game (scores that never get saved)
-2. [`squash-004`](to-do/squash-004-second-session-same-date.md): A second Squash session on the same day can't be entered
+1. [`squash-004`](to-do/squash-004-second-session-same-date.md): A second Squash session on the same day can't be entered
 
 `yamb-002` (with yamb-004, yamb-005, yamb-008 and yamb-009) is done: scoresheets and recorded games are linked.
 
@@ -60,7 +59,6 @@ The scoring bugs, in this order:
 
 ### Score entry and correct numbers
 
-- [`shared-014`](to-do/shared-014-deleted-new-rows-block-saving.md): A row added with "+ Add" and then deleted can block saving
 - [`squash-004`](to-do/squash-004-second-session-same-date.md): Allow more than one Squash session on the same day
 - [`shared-021`](to-do/shared-021-games-over-time-year-and-tooltip.md): The "Games Over Time" charts stop at 31 December 2026 and show wrong dates (**fix before 1 January 2027**)
 - [`shared-008`](to-do/shared-008-score-entry-overhaul.md): The bigger overhaul of score entry (scope still to agree; **remind the owner** when the accounts work is done)
@@ -126,6 +124,7 @@ The scoring bugs, in this order:
 
 ## Done
 
+- [`shared-014`](done/shared-014-deleted-new-rows-block-saving.md): Delete on the entry pages really removes the row, so it can't block saving
 - [`sjoelen-002`](done/sjoelen-002-blank-rounds-in-leaderboard.md): A blank Sjoelen round counts as 0 on every page, and the score is labelled Incomplete
 - [`yamb-010`](done/yamb-010-link-command-dates-and-partial-sheets.md): `link_yamb_scoresheets` keeps the date a game was played, and links sheets that cover only some of a game's players
 - [`yamb-002`](done/yamb-002-submit-from-scoresheet.md): Each scoresheet is linked to its recorded game: one Save records it, editing updates it, deleting asks (also closes [`yamb-004`](done/yamb-004-edit-scoresheet-creates-duplicate-game.md) [`yamb-005`](done/yamb-005-delete-scoresheet-leaves-recorded-game.md), [`yamb-008`](done/yamb-008-edit-sheet-to-player-already-in-game.md) and [`yamb-009`](done/yamb-009-edit-page-total-misses-bonus.md); old sheets: `link_yamb_scoresheets`)
